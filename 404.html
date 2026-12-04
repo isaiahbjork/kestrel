@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- @include head -->
+  <title>Page not found · Kestrel</title>
+  <meta name="robots" content="noindex" />
+  <meta name="description" content="This page isn't in the forecast." />
+  <link rel="stylesheet" href="/src/styles.css" />
+  <script>document.documentElement.classList.add('js')</script>
+</head>
+<body data-current="404">
+<!-- @include nav -->
+<div class="page-wrapper">
+<main id="main" class="main-wrapper">
+  <section class="section_404" aria-labelledby="nf-heading">
+    <div class="padding-global" style="width:100%"><div class="container-large">
+      <div class="notfound_layout">
+        <div class="notfound_copy">
+          <div class="eyebrow-row text-style-eyebrow">Error 404 · outside the band</div>
+          <h1 id="nf-heading">This page wasn't in the forecast.</h1>
+          <p class="text-size-large">The link may be old, or the page moved in the last release. Sign-in isn't part of this demo site either.</p>
+          <div class="button-group">
+            <a href="%BASE%" class="button">Back to the homepage</a>
+            <a href="%BASE%changelog/" class="text-link"><span>See what changed</span>
+              <svg class="button_arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+          </div>
+        </div>
+        <div class="notfound_chart">
+          <figure class="forecast-card" style="margin:0">
+            <div class="forecast-card_head"><div><div class="forecast-card_title">Requests to this URL · last 12 months</div><div class="forecast-card_value">404<span class="forecast-card_delta is-down">−100% vs plan</span></div></div></div>
+            <div class="forecast-chart">
+              <svg viewBox="0 0 640 260" role="img" aria-label="A forecast line that rises, then drops to zero at today.">
+                <g class="fc-grid"><line x1="20" x2="620" y1="30" y2="30"/><line x1="20" x2="620" y1="110" y2="110"/><line x1="20" x2="620" y1="190" y2="190"/></g>
+                <path class="fc-band" d="M340 120 C420 100 520 80 620 56 L620 140 C520 140 420 140 340 128Z"/>
+                <path class="fc-actual" d="M20 190 C100 180 200 150 300 130 L340 124"/>
+                <path class="fc-plan" d="M340 124 C420 110 520 100 620 96"/>
+                <path class="fc-forecast" d="M340 124 L352 230 L620 230"/>
+                <circle cx="352" cy="230" r="5" fill="#fff" stroke="#D2522B" stroke-width="2"/>
+                <line class="fc-today" x1="352" x2="352" y1="20" y2="240"/>
+                <text class="fc-today-label" x="362" y="222">YOU ARE HERE</text>
+              </svg>
+            </div>
+          </figure>
+        </div>
+      </div>
+    </div></div>
+  </section>
+</main>
+<!-- @include footer -->
+</div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

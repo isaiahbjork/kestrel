@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- @include head -->
+  <title>Product · Kestrel</title>
+  <meta name="description" content="Connect billing, CRM and bank data, reconcile every invoice, forecast revenue as a range by cohort, and export a board pack in your own template." />
+  <link rel="stylesheet" href="/src/styles.css" />
+  <script>document.documentElement.classList.add('js')</script>
+</head>
+<body data-current="product">
+<!-- @include nav -->
+<div class="page-wrapper">
+<main id="main" class="main-wrapper">
+  <header class="section_page-header">
+    <div class="padding-global"><div class="container-large"><div class="page-header_layout">
+      <div class="eyebrow-row text-style-eyebrow">Product</div>
+      <h1>Four steps from raw exports to a board pack.</h1>
+      <p class="text-size-large">Kestrel runs the same four steps your team runs by hand at month-end, on a schedule, and keeps the receipts.</p>
+    </div></div></div>
+  </header>
+
+  <section aria-label="Product modules"><div class="padding-global"><div class="container-large">
+
+    <article class="module" id="connect">
+      <div class="module_copy">
+        <div class="feature_meta">01 / Connect</div>
+        <h2 class="heading-style-h3">Read-only connections, synced every hour.</h2>
+        <p>Link billing, CRM, bank, payroll and your general ledger in an afternoon. Kestrel asks for the narrowest scope each tool offers and never writes back.</p>
+        <ul role="list"><li>11,400 banks through read-only feeds</li><li>History imported back to 2019</li><li>Sync status and last-run time on every source</li></ul>
+      </div>
+      <div class="module_visual" data-reveal>
+        <div class="dash_panel-head"><b style="font-size:15px">Sources</b><span>Halyard · all live</span></div>
+        <table class="recon" style="font-size:13px">
+          <thead><tr><th>Source</th><th>Records</th><th>Last sync</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr class="is-ok"><td>Billing</td><td>2,184 invoices</td><td>09:38</td><td><span class="recon-status"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.5 5 9l4.5-6"/></svg>Live</span></td></tr>
+            <tr class="is-ok"><td>CRM</td><td>612 deals</td><td>09:38</td><td><span class="recon-status"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.5 5 9l4.5-6"/></svg>Live</span></td></tr>
+            <tr class="is-ok"><td>Bank ••4471</td><td>9,870 lines</td><td>09:31</td><td><span class="recon-status"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.5 5 9l4.5-6"/></svg>Live</span></td></tr>
+            <tr class="is-ok"><td>Bank ••0912</td><td>3,402 lines</td><td>09:31</td><td><span class="recon-status"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.5 5 9l4.5-6"/></svg>Live</span></td></tr>
+            <tr class="is-ok"><td>Payroll</td><td>148 people</td><td>06:00</td><td><span class="recon-status"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.5 5 9l4.5-6"/></svg>Daily</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+
+    <article class="module" id="reconcile">
+      <div class="module_copy">
+        <div class="feature_meta">02 / Reconcile</div>
+        <h2 class="heading-style-h3">Every invoice matched to a bank line and a deal.</h2>
+        <p>Most matches happen on their own. What's left lands in a short queue, with the likely match already suggested and a confidence score you can check.</p>
+        <ul role="list"><li>Split payments and partial refunds matched</li><li>Multi-currency and multi-entity</li><li>Every decision logged to the audit trail</li></ul>
+      </div>
+      <div class="module_visual" data-reveal>
+        <div class="dash_panel-head"><b style="font-size:15px">Queue · 3 of 1,204 need a look</b><span>Sep 2026</span></div>
+        <table class="recon" style="font-size:13px">
+          <thead><tr><th>Invoice</th><th>Suggested bank line</th><th>Amount</th><th>Match</th></tr></thead>
+          <tbody>
+            <tr><td>INV-20452</td><td>WIRE MOSS VALE LTD</td><td>$12,750</td><td><span class="recon-status" style="color:var(--ok)">96%</span></td></tr>
+            <tr><td>INV-20460</td><td>ACH BRIGHTWTR 2/2</td><td>$48,000</td><td><span class="recon-status" style="color:var(--ok)">91%</span></td></tr>
+            <tr><td>INV-20471</td><td>No match yet</td><td>$3,120</td><td><span class="recon-status" style="color:var(--rust-text)">Review</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+
+    <article class="module" id="forecast">
+      <div class="module_copy">
+        <div class="feature_meta">03 / Forecast</div>
+        <h2 class="heading-style-h3">A range by cohort, not one hopeful number.</h2>
+        <p>Renewals, expansion and churn are modelled for each signing cohort, then combined into a forecast with a 90% band. Scenarios are sentences, not new tabs.</p>
+        <ul role="list"><li>12 to 36-month horizon, by plan</li><li>Scenarios in plain language</li><li>Variance alerts when actuals drift</li></ul>
+      </div>
+      <div class="module_visual" data-reveal>
+        <div class="form_input" style="display:flex;align-items:center;gap:10px;font-family:var(--font-mono);font-size:14px;margin-bottom:16px" aria-hidden="true"><span style="color:var(--rust-text)">›</span>Hire 4 AEs in Q3, ramp 5 months</div>
+        <svg viewBox="0 0 480 200" role="img" aria-label="Forecast with and without the hiring scenario: the scenario ends December at $4.99M against $4.74M base.">
+          <path d="M0 50h480M0 110h480M0 170h480" stroke="#E3E1DA"/>
+          <path d="M10 180 C70 170 140 160 220 140" fill="none" stroke="#0F1113" stroke-width="2"/>
+          <path d="M220 140 C290 122 380 98 470 72 L470 108 C380 122 290 136 220 140Z" fill="#3D5A80" fill-opacity=".12"/>
+          <path d="M220 140 C290 126 380 108 470 90" fill="none" stroke="#5A5F66" stroke-width="1.5" stroke-dasharray="4 4"/>
+          <path d="M220 140 C290 120 380 86 470 50" fill="none" stroke="#D2522B" stroke-width="2.25"/>
+          <text x="392" y="38" font-family="JetBrains Mono" font-size="12" fill="#B8401C">$4.99M</text>
+          <text x="364" y="128" font-family="JetBrains Mono" font-size="12" fill="#5A5F66">$4.74M base</text>
+        </svg>
+      </div>
+    </article>
+
+    <article class="module" id="share">
+      <div class="module_copy">
+        <div class="feature_meta">04 / Share</div>
+        <h2 class="heading-style-h3">Your board pack, filled in for you.</h2>
+        <p>Upload last quarter's deck once. Every close after, Kestrel fills the same pages, and every figure links back to the row it came from.</p>
+        <ul role="list"><li>PDF, PowerPoint and Google Slides export</li><li>Director links that need no seat</li><li>Free read-only seats for auditors</li></ul>
+      </div>
+      <div class="module_visual" data-draw>
+        <svg class="spot" viewBox="0 0 480 220" aria-hidden="true" style="max-height:none">
+          <path d="M40 30h120v160H40z"/><path d="M56 50h50M56 62h30"/><path class="r" d="M56 150l20-14 20 6 20-24 26-14"/><path class="g" d="M56 160h88"/>
+          <path d="M180 30h120v160H180z"/><path d="M196 50h60"/><path d="M196 74h88v80h-88z"/><path class="r" d="M196 140h22v14h-22z"/><path d="M226 120h22v34h-22zM256 100h22v54h-22z"/>
+          <path d="M320 30h120v160H320z"/><path d="M336 50h40"/><path d="M336 74h88M336 90h88M336 106h88M336 122h60"/><circle class="f" cx="420" cy="170" r="6"/>
+        </svg>
+      </div>
+    </article>
+
+  </div></div></section>
+<!-- @include cta -->
+</main>
+<!-- @include footer -->
+</div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

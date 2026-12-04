@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- @include head -->
+  <title>Book a demo · Kestrel</title>
+  <meta name="description" content="A 30-minute demo with a Kestrel finance lead, built on your own numbers from a read-only sandbox." />
+  <link rel="stylesheet" href="/src/styles.css" />
+  <script>document.documentElement.classList.add('js')</script>
+</head>
+<body data-current="demo">
+<!-- @include nav -->
+<div class="page-wrapper">
+<main id="main" class="main-wrapper">
+  <section class="section_demo" aria-labelledby="demo-heading">
+    <div class="padding-global"><div class="container-large">
+      <div class="demo_layout">
+        <div class="demo_copy">
+          <div class="eyebrow-row text-style-eyebrow">Book a demo</div>
+          <h1 id="demo-heading">Thirty minutes, on your own numbers.</h1>
+          <p class="text-size-large">You'll talk to a finance lead, not a sales script. Bring last quarter's close and we'll build your first forecast while you watch.</p>
+          <ol class="demo_agenda" role="list">
+            <li><span>00:00</span>Connect a read-only sandbox of your billing and bank data</li>
+            <li><span>00:10</span>See last quarter reconciled, and what didn't tie out</li>
+            <li><span>00:20</span>Your forecast with a band, and one scenario you choose</li>
+            <li><span>00:28</span>Pricing for your size, in writing, before you hang up</li>
+          </ol>
+          <p class="text-size-small text-color-graphite" style="margin-top:24px">Replies within one working day. Usually sooner.</p>
+        </div>
+        <div class="demo_form-wrap">
+          <form class="form" data-demo-form novalidate aria-describedby="form-note">
+            <p id="form-note" class="form_hint" style="grid-column:1 / -1">Fields marked <span class="text-style-mono">required</span> are needed to book. Everything else is optional.</p>
+            <div class="form_field">
+              <label class="form_label" for="f-name">Full name <small>required</small></label>
+              <input class="form_input" id="f-name" name="name" autocomplete="name" required aria-describedby="e-name" />
+              <span class="form_error" id="e-name" aria-live="polite"></span>
+            </div>
+            <div class="form_field">
+              <label class="form_label" for="f-email">Work email <small>required</small></label>
+              <input class="form_input" id="f-email" name="email" type="email" autocomplete="email" required aria-describedby="e-email" />
+              <span class="form_error" id="e-email" aria-live="polite"></span>
+            </div>
+            <div class="form_field">
+              <label class="form_label" for="f-company">Company <small>required</small></label>
+              <input class="form_input" id="f-company" name="company" autocomplete="organization" required aria-describedby="e-company" />
+              <span class="form_error" id="e-company" aria-live="polite"></span>
+            </div>
+            <div class="form_field">
+              <label class="form_label" for="f-arr">Annual revenue <small>required</small></label>
+              <select class="form_input" id="f-arr" name="arr" required aria-describedby="e-arr">
+                <option value="">Choose a range</option>
+                <option value="starter">Under $5M</option>
+                <option value="growth">$5M – $50M</option>
+                <option value="scale">Over $50M</option>
+              </select>
+              <span class="form_error" id="e-arr" aria-live="polite"></span>
+            </div>
+            <div class="form_field is-full">
+              <label class="form_label" for="f-phone">Phone <small>optional</small></label>
+              <input class="form_input" id="f-phone" name="phone" type="tel" autocomplete="tel" aria-describedby="h-phone" />
+              <span class="form_hint" id="h-phone">Only if you'd rather we call than email. We won't add it to any list.</span>
+            </div>
+            <div class="form_field is-full">
+              <label class="form_label" for="f-msg">What should we look at? <small>optional</small></label>
+              <textarea class="form_input" id="f-msg" name="message" placeholder="e.g. multi-year contracts, two currencies, a board meeting on the 14th"></textarea>
+            </div>
+            <div class="form_submit">
+              <button type="submit" class="button" data-magnetic>Request a demo
+                <svg class="button_arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
+              <span class="form_hint">This demo site doesn't send anything.</span>
+            </div>
+          </form>
+          <div class="form_success" data-demo-success tabindex="-1" role="status">
+            <svg class="kestrel-mark" viewBox="0 0 32 32" width="40" height="40" aria-hidden="true"><path d="M2 12.5 10 9.5 16 15"/><path d="M16 15 21 7 29.5 4.5"/><path class="kestrel-mark_tail" d="M16 15 13.5 26.5"/></svg>
+            <h2>Request received.</h2>
+            <p>A finance lead will email <b data-demo-email>you</b> within one working day with two times to choose from. In the meantime, the <a href="%BASE%blog/board-ready-forecast/" class="text-color-rust">board-ready forecast</a> is a good 7-minute read.</p>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+</main>
+<!-- @include footer -->
+</div>
+<script type="module" src="/src/main.js"></script>
+<script type="module" src="/src/demo.js"></script>
+</body>
+</html>

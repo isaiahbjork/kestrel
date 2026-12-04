@@ -1,0 +1,73 @@
+# Kestrel: Webflow-style B2B SaaS landing page
+
+**Live:** https://isaiahbjork.github.io/kestrel/ · **Repo:** https://github.com/isaiahbjork/kestrel
+
+Kestrel is a revenue-forecasting product for CFOs ("Forecast revenue the way your board will read it."). This is its
+marketing site, built the way a Webflow export is structured so it ports 1:1 into the Webflow Designer (see `WEBFLOW_PORT.md`).
+
+## What's in it
+- **10 page types / 17 pages:** Home, Product, Pricing, Customers (CMS list) + 6 customer stories (CMS template), Changelog (CMS),
+  Field notes blog (CMS list) + 3 articles (CMS template), Book a demo (validated form), designed 404.
+- **Signature moment:** a 300vh pinned scroll story. The product dashboard (HTML/SVG, no screenshots) builds itself in four steps tied
+  to the copy on the left: source tiles fly in, reconciliation rows tick to "Match", the forecast line draws, a board-pack PDF slides out.
+  Progress rail + SplitText line reveals. Scrubbed with GSAP ScrollTrigger, smoothed by Lenis (lerp 0.1).
+- **Hero:** an interactive forecast chart. Hover/touch (or arrow keys) scrubs a crosshair with mono tooltips; the Base / Hire 4 AEs /
+  Lose top account toggle morphs the line and confidence band with GSAP and counts the December figure. The first frame is static,
+  pre-baked SVG, so LCP is the H1.
+- **Customer-story switcher:** three cards in normal flow; only `flex-grow` springs, so the open card squeezes its neighbours and
+  settles with one soft overshoot. Nothing is absolutely positioned, so no card ever slides behind or over another. The quote keeps its
+  open width while a card squeezes (clipped, never reflowed). Autoplays with a progress line when side by side (pauses on hover/focus,
+  stops on any input); a height accordion on phones, with no autoplay.
+- **What's inside:** six product crops drawn in SVG (scenario prompt that types and re-forecasts, cohort heatmap, invoice-to-bank matching,
+  board-pack figure tracing to its source row, variance alert, audit trail). Each plays once as it scrolls in, rests on its finished
+  frame and replays on hover.
+- **Integrations:** twelve sources with custom 20px glyphs; light beams run along curved paths into a Kestrel hub at a steady cadence
+  (one every 0.5 s, alternating sides), the hub pulses and its row count ticks as each lands. Paused offscreen.
+- **Pricing:** one hairline table (shared partial `partials/plans.html`, used on Home and Pricing), segmented Monthly / Annually switch
+  with a sliding thumb, prices that roll inside a mask, annual saving in dollars.
+- **Security:** an access-scopes table (what Kestrel can read, with the scope string, and what it never does), ticks and crosses drawn
+  in on enter, plus four plain proof points.
+- Also: custom source-tile icons in the dashboard, hero supporting copy and chart rising in after the H1 paints, metrics that settle from
+  blur (never counting through wrong values), SVG wordmark marquee, footnoted metrics, sticky mobile demo bar (hidden over pricing and
+  the final CTA), nav that shrinks into a pill, 2% paper grain.
+- **Brand system:** paper #F7F6F2 / ink #0F1113 / graphite / rule, rust #D2522B only on CTAs and chart lines (CTA fill darkened to
+  #C04A25 so white text passes AA), slate #3D5A80 for the band. Inter Tight + Inter + JetBrains Mono. Custom 24px icon set, 1.5px stroke.
+
+## Quality
+| Lighthouse (live, GitHub Pages, 2026-12-04) | Perf | A11y | Best practices | SEO |
+|---|---|---|---|---|
+| Home, mobile (Moto G / slow 4G) | 100 | 100 | 100 | 100 |
+| Home, desktop | 100 | 100 | 100 | 100 |
+| Pricing, mobile | 100 | 100 | 100 | 100 |
+
+Home mobile: LCP 1.3 s, TBT 10 ms, CLS 0. JS: 52 KB gzip shared (GSAP + ScrollTrigger + Lenis) + 4 KB home, with the
+below-the-fold chunk (story, quote switcher, beams, feature scenes, security) 7 KB gzip loaded on idle. CSS is inlined (12.5 KB gzip).
+Fonts: 3 WOFF2 files, only the heading face preloaded, metric-matched fallbacks.
+
+Accessibility: landmarks, skip link, visible rust focus rings, keyboard paths for the chart, scenario toggle, quote switcher (arrow keys),
+billing switch and menu, `aria-live` for scenario/price/quote changes, AA contrast. `prefers-reduced-motion`: no Lenis, no pin or scrub
+(dashboard shown finished, all four steps open), no marquee, beams or autoplay; feature scenes shown on their finished frame. Animation
+pauses when the tab is hidden and the beams stop offscreen.
+
+## Run it
+```bash
+npm install
+npm run dev        # http://localhost:5173/kestrel/
+npm run build      # renders CMS pages from cms/*.json, then builds to dist/
+npm run preview
+tools/deploy.sh    # build + push dist/ to the gh-pages branch
+```
+Tooling in `tools/`: `gen_cms.py` (CMS collections → pages), `bake_chart.mjs` (bakes the hero chart's first frame into HTML),
+`shoot.mjs` / `tour.mjs` / `sections.mjs` (Playwright screenshots), `record.mjs` (demo video), `capture_src.mjs` + `compose.mjs` (cover and shots),
+`lh.sh` (Lighthouse).
+
+## Structure
+```
+index.html, product/, pricing/, demo/, 404.html   hand-built pages
+customers/, blog/, changelog/                     rendered from cms/*.json by tools/gen_cms.py
+partials/   nav, footer, head, cta, plans (Webflow Symbols; injected at build by a small Vite plugin)
+src/        styles.css (Client-First classes), main.js (site-wide), home.js, home-lower.js, pricing.js, demo.js
+public/     fonts, favicon, grain tile
+```
+
+Deliverables in this folder: `cover.png`, `shot-1..4.png`, `demo.mp4` (58 s), `upwork.md`. Credits in `CREDITS.md`.

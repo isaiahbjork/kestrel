@@ -1,0 +1,8 @@
+node_modules
+dist
+.DS_Store
+*.log
+lh/
+*.mp4
+review/
+JUDGE_R2.md

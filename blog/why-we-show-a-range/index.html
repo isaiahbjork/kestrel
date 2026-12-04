@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- @include head -->
+  <title>Why Kestrel shows a range instead of a number · Kestrel</title>
+  <meta name="description" content="A forecast that&#x27;s exactly right is a forecast that got lucky. How we build the band, and why it widens." />
+  <link rel="stylesheet" href="/src/styles.css" />
+  <script>document.documentElement.classList.add('js')</script>
+</head>
+<body data-current="blog">
+<!-- @include nav -->
+<div class="page-wrapper">
+<main id="main" class="main-wrapper">
+<header class="section_page-header">
+  <div class="padding-global"><div class="container-large"><div class="page-header_layout">
+    <div class="eyebrow-row text-style-eyebrow"><a href="%BASE%blog/" class="text-color-graphite" style="text-decoration:none">Field notes</a> / Product</div>
+    <h1>Why Kestrel shows a range instead of a number</h1>
+    <p class="text-size-large">A forecast that&#x27;s exactly right is a forecast that got lucky. How we build the band, and why it widens.</p>
+  </div></div></div>
+</header>
+<article><div class="padding-global padding-section-medium"><div class="container-large"><div class="article_layout">
+  <aside class="article_aside">
+    <span>Written by</span><b>Tomás Reyes</b><span>Forecasting lead, Kestrel</span>
+    <span style="margin-top:12px">Published</span><b><time datetime="2026-10-29">Oct 29, 2026</time></b>
+    <span style="margin-top:12px">Reading time</span><b>4 min</b>
+  </aside>
+  <div class="rich-text"><p>Every forecast is a guess with a margin. Most tools hide the margin. We put it on the chart, because the margin is the part a board needs to plan around.</p><h2>How the band is built</h2><p>Kestrel forecasts each cohort of customers separately, then runs the combined forecast a few thousand times with renewal, expansion and churn rates drawn from each cohort's own history. The shaded band holds 90% of those runs.</p><h2>Why it widens</h2><p>The further out you look, the more renewals are still undecided. A band that stays the same width for twelve months is claiming knowledge nobody has.</p><blockquote>A narrow band you can't defend is worse than a wide one you can.</blockquote><h2>When it narrows</h2><p>Bands tighten when renewals sign, when cash lands, and when a cohort has enough history to be predictable. That's why the Q3 band on a mature account is often under ±2%.</p></div>
+</div></div></div></article>
+<!-- @include cta -->
+</main>
+<!-- @include footer -->
+</div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
