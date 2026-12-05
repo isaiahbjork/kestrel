@@ -38,8 +38,8 @@ await to('.features_list li:nth-child(3)', -120, 1200); await p.waitForTimeout(3
 await to('.reg', -160, 1400); await p.waitForTimeout(900);
 await p.locator('[data-filter="out"]').click(); await p.waitForTimeout(1500);
 await p.locator('[data-filter="all"]').click(); await p.waitForTimeout(1200);
-await to('.plans', -160, 1400); await p.waitForTimeout(600);
-await p.locator('[data-period="monthly"]').click(); await p.waitForTimeout(1300);
-await p.locator('[data-period="annual"]').click(); await p.waitForTimeout(1100);
+await to('.price_strip', -260, 1400); await p.waitForTimeout(1600);
+
+
 await to('.section_security', 0, 1400); await p.waitForTimeout(2800);
 await ctx.close(); await b.close();

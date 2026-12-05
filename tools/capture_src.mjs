@@ -30,6 +30,6 @@ await run(390, 844, 3, true, [
   ['m-hero', async () => {}],
   ['m-story', storyCard(10500)],
   ['m-chart', toSel('[data-hero]', -90)],
-  ['m-pricing', toSel('.plan.is-featured', -110)],
+  ['m-pricing', toSel('.price_strip', -110)],
 ]);
 await b.close();

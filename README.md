@@ -12,7 +12,7 @@ marketing site, built the way a Webflow export is structured so it ports 1:1 int
   Price +6% at Q4 renewals, SMB churn +2 pts). Each beat types its prompt into the command bar, morphs the line and 90% range
   (monotone curves, so nothing overshoots), rolls the December number digit by digit, resizes the Jun → Dec bridge (ghost marks at
   the base value) and filters "the accounts behind this number" with GSAP Flip (Brightwater struck through when it is lost, AE-ramp
-  rows when hiring). Two loops, then it rests on Base with Replay; pause button; hover pauses; any input stops it; swipe on phones.
+  rows when hiring); a lost renewal is drawn as a step down in September, not a curve. Two loops, then it rests on Base with Replay; pause button; hover pauses; any input stops it; swipe on phones.
   The command bar is real: plain words map to the closest scenario, anything else opens "try one of these". The first frame is
   static, pre-baked SVG, so LCP is the H1.
 - **Signature moment, "follow one invoice":** one timeline. Four sources connect read-only (skeleton rows until they do), the
@@ -32,14 +32,17 @@ marketing site, built the way a Webflow export is structured so it ports 1:1 int
   frame and replays on hover.
 - **Integrations:** a connections register: twelve hairline cells, each with what is read or sent, its scope string and its sync
   cadence, filtered by All / Reads / Sends / Access without moving the page below.
-- **Pricing:** one hairline table (shared partial `partials/plans.html`, used on Home and Pricing), segmented Monthly / Annually switch
-  with a sliding thumb, prices that roll inside a mask, annual saving in dollars.
+- **Pricing:** on Home, three plan lines, a "See pricing" link and three questions; the full hairline table (shared partial
+  `partials/plans.html`), Monthly / Annually switch with rolling prices and the full FAQ live on /pricing/.
 - **Security:** an access-scopes table (what Kestrel can read, with the scope string, and what it never does), ticks and crosses drawn
   in on enter, plus four plain proof points.
-- **Logo strip:** six customer wordmarks, plain and static (no generated glyphs, no marquee).
+- **Logo strip:** six invented customers, each with its own geometric monogram and letterforms (the same marks on /customers/),
+  on one static row that closes on a hairline opening into a range.
 - Also: proof figures (metrics, prices, before/after) set in a serif figure face, figure captions (Fig. 1–3), small four-quarter
   charts in the inactive quote cards, footnoted metrics, nav that shrinks into a pill (its "Book a demo" stays ink, so the first screen has one
   rust CTA), a mobile menu that locks the page and dims what's behind it, an og:image, 2% paper grain.
+- **The fan:** the forecast range (a point opening into a band, rust forecast line) is the one recurring device: section
+  markers, the logo-strip rule, the closing CTA, beside the footer logo and in the og:image. "What's inside" keeps its dash.
 - **Brand system:** paper #F7F6F2 / ink #0F1113 / graphite / rule, rust #D2522B only on CTAs and chart lines (CTA fill darkened to
   #C04A25 so white text passes AA), slate #3D5A80 for the range. Inter Tight + Inter + JetBrains Mono, Newsreader for figures only.
   Custom 24px icon set, 1.5px stroke.

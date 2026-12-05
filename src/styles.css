@@ -1398,3 +1398,15 @@ textarea.form_input { min-height: 112px; resize: vertical; }
   .faq_short h3, .faq_short .faq { grid-column: 1 / -1; }
   .faq_short .faq { margin-top: var(--s-16); }
 }
+/* Home pricing below 992 px: one column, description under the plan name (no collisions at 768) */
+@media (max-width: 991px) {
+  .price_strip { grid-template-columns: 1fr; }
+  .price_lines li { grid-template-columns: 1fr auto; row-gap: 2px; }
+  .price_lines span { grid-column: 1 / -1; grid-row: 2; }
+  .faq_short h3, .faq_short .faq { grid-column: 1 / -1; }
+  .faq_short .faq { margin-top: var(--s-16); }
+}
+/* The logo-strip fan stays inside the content column, so it reads as a figure rule, not a stray full-bleed line */
+.section_logos::after { left: max(var(--gutter), calc((100% - 1280px) / 2)); right: max(var(--gutter), calc((100% - 1280px) / 2)); }
+/* /pricing/ security strip: five across on wide screens, never four plus one */
+@media (min-width: 1200px) { .security_badges { grid-template-columns: repeat(5, minmax(0, 1fr)); } .sec-badge { font-size: 14px; } }
