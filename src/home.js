@@ -111,7 +111,8 @@ async function initHero() {
     live: $('[data-fc-live]', panel), title: $('#fc-title'),
   };
   const tabs = $$('.scn', panel);
-  const cmd = $('[data-hp-cmd]', panel), cmdKey = $('.hp_cmd-key', panel);
+  const cmd = $('[data-hp-cmd]', panel), cmdKey = $('.hp_cmd-key', panel), cmdBox = cmd.closest('.hp_cmd');
+  const caret = (n) => { cmdBox.style.setProperty('--n', n); cmdBox.classList.toggle('is-typing', n > 0 && document.activeElement !== cmd); };
   const playBtn = $('[data-hp-play]', panel), playLabel = $('[data-hp-play-label]', panel);
   const idxOut = $('[data-hp-index]', panel);
   const drivers = Object.fromEntries($$('[data-drv]', panel).map((n) => [n.dataset.drv, n]));
@@ -169,13 +170,20 @@ async function initHero() {
   }
 
   const FlipP = reduced ? null : import('gsap/Flip').then(({ Flip }) => { gsap.registerPlugin(Flip); return Flip; });
+  // Rows that stay in view glide to their new line (Flip, transforms only, so the list never loses its height);
+  // rows that arrive fade in on their own line once the movers have passed. Nothing is ever stacked.
+  let acctFlip = null;
   async function setAccounts(key, animate) {
     const view = SCENARIOS[key].acc;
     const rows = phone.matches ? view.rows.slice(0, 3) : view.rows;
     const Flip = animate && FlipP ? await FlipP : null;
+    if (key !== current) return; // a newer scenario won while Flip loaded
     const all = Object.values(accts);
-    const flipState = Flip ? Flip.getState(all, { props: 'opacity' }) : null;
+    acctFlip?.progress(1); acctFlip = null;
+    gsap.killTweensOf(all); gsap.set(all, { clearProps: 'opacity,transform' });
     const shown = new Set(rows.map((r) => r[0]));
+    const stay = all.filter((n) => !n.hidden && shown.has(n.dataset.acct));
+    const state = Flip && stay.length ? Flip.getState(stay) : null;
     all.forEach((n) => { n.hidden = !shown.has(n.dataset.acct); n.className = 'acct'; });
     rows.forEach(([id, eff, tone = '', mod = '']) => {
       const n = accts[id];
@@ -184,13 +192,10 @@ async function initHero() {
       if (mod) n.classList.add(`is-${mod}`);
     });
     acctTitle.textContent = view.title; acctCount.textContent = view.count;
-    if (Flip) {
-      Flip.from(flipState, {
-        duration: 0.65, ease: 'power3.inOut', stagger: 0.03, absolute: true, nested: false,
-        onEnter: (els) => gsap.fromTo(els, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.45, delay: 0.2, stagger: 0.04, clearProps: 'opacity,transform' }),
-        onLeave: (els) => gsap.to(els, { opacity: 0, duration: 0.25 }),
-      });
-    }
+    if (!Flip) return;
+    if (state) acctFlip = Flip.from(state, { duration: 0.6, ease: 'power3.inOut', stagger: 0.03, zIndex: 2 });
+    const enter = rows.map((r) => accts[r[0]]).filter((n) => !stay.includes(n));
+    if (enter.length) gsap.fromTo(enter, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out', delay: state ? 0.3 : 0.05, stagger: 0.05, clearProps: 'opacity,transform' });
   }
 
   function setReadout(key, animate) {
@@ -241,15 +246,17 @@ async function initHero() {
     if (isActual) html = `<span class="fc-tip-k">${MONTHS[i]} 2026 · ACTUAL</span><br>${fmt(v)} <span class="fc-tip-k">booked</span>`;
     else {
       const band = state[`b${i - 6}`];
-      html = `<span class="fc-tip-k">${MONTHS[i]} 2026 · FORECAST</span><br><b>${fmt(v)}</b> <span class="fc-tip-k">±${((band / v) * 100).toFixed(1)}%</span><br><span class="fc-tip-k">${fmt(v - band)} – ${fmt(v + band)}</span>`;
+      html = `<span class="fc-tip-k">${MONTHS[i]} 2026 · FORECAST</span><br><b>${fmt(v)}</b> <span class="fc-tip-k">±${((band / v) * 100).toFixed(1)}%</span><span class="fc-tip-r"><br><span class="fc-tip-k">${fmt(v - band)} – ${fmt(v + band)}</span></span>`;
     }
     el.tip.innerHTML = html;
-    const sr = svg.getBoundingClientRect(), rr = root.getBoundingClientRect();
+    const host = el.tip.offsetParent || root;
+    const sr = svg.getBoundingClientRect(), hr = host.getBoundingClientRect();
     const scale = sr.width / 640;
-    const left = sr.left - rr.left + x * scale, top = sr.top - rr.top + y * scale;
-    const tipW = el.tip.offsetWidth, cw = root.offsetWidth;
-    const clamped = Math.min(Math.max(left, tipW / 2 + 4), cw - tipW / 2 - 4);
-    el.tip.style.transform = `translate(${clamped - tipW / 2}px, ${Math.max(0, top - el.tip.offsetHeight - 16)}px)`;
+    const left = sr.left - hr.left + x * scale, top = sr.top - hr.top + y * scale;
+    const tipW = el.tip.offsetWidth, tipH = el.tip.offsetHeight, cw = host.offsetWidth;
+    const clamped = Math.min(Math.max(left, tipW / 2 + 2), cw - tipW / 2 - 2);
+    const above = top - tipH - 12; // sits above the point; drops below it only when there is no room
+    el.tip.style.transform = `translate(${Math.round(clamped - tipW / 2)}px, ${Math.round(above >= -6 ? Math.max(0, above) : top + 16)}px)`;
     el.tip.classList.add('is-on');
     if (announce) el.live.textContent = el.tip.textContent.replace(/·/g, ',');
   }
@@ -270,21 +277,22 @@ async function initHero() {
   }
   const typeInto = (text) => {
     const o = { n: 0 };
-    return gsap.to(o, { n: text.length, duration: text.length * 0.024, ease: 'none', onUpdate: () => { if (document.activeElement !== cmd) cmd.value = text.slice(0, Math.round(o.n)); } });
+    return gsap.to(o, { n: text.length, duration: text.length * 0.024, ease: 'none', onUpdate: () => { if (document.activeElement === cmd) return; const n = Math.round(o.n); cmd.value = text.slice(0, n); caret(n); } });
   };
   const flashKey = () => { cmdKey.classList.add('is-hit'); setTimeout(() => cmdKey.classList.remove('is-hit'), 180); };
   function runBeat() {
     beatTl?.kill();
     if (beats >= MAX_BEATS) { // rest on Base after two loops
-      auto = false; select('base'); cmd.value = ''; setPlayUi('replay'); tabs.forEach((t) => gsap.set($('.scn_prog i', t), { scaleX: 0 }));
+      auto = false; select('base'); cmd.value = ''; caret(0); setPlayUi('replay'); tabs.forEach((t) => gsap.set($('.scn_prog i', t), { scaleX: 0 }));
       return;
     }
     const key = ORDER[beatIdx % ORDER.length];
     tabs.forEach((t) => gsap.set($('.scn_prog i', t), { scaleX: 0 }));
+    const first = !taught && key === 'base';
     const tl = gsap.timeline({ paused: !(inView && !hovering), onComplete: () => { beats++; beatIdx++; runBeat(); } });
-    tl.to(prog(key), { scaleX: 1, duration: BEAT, ease: 'none' }, 0);
+    tl.to(prog(key), { scaleX: 1, duration: first ? 2.9 : BEAT, ease: 'none' }, 0);
     if (key !== current || beats > 0) {
-      tl.call(() => { cmd.value = ''; }, null, 0);
+      tl.call(() => { cmd.value = ''; caret(0); }, null, 0);
       tl.add(typeInto(SCENARIOS[key].prompt), 0.05);
       tl.call(flashKey, null, 0.05 + SCENARIOS[key].prompt.length * 0.024 + 0.05);
       tl.call(() => select(key), null, 0.15 + SCENARIOS[key].prompt.length * 0.024);
@@ -293,14 +301,14 @@ async function initHero() {
     if (!taught && key === 'base') {
       taught = true;
       const sweep = { i: 6 };
-      tl.to(sweep, { i: 11, duration: 1.6, ease: 'power1.inOut', onUpdate: () => placeCross(Math.round(sweep.i), false) }, 0.5);
-      tl.call(hideCross, null, 2.6);
+      tl.to(sweep, { i: 11, duration: 1.5, ease: 'power1.inOut', onUpdate: () => placeCross(Math.round(sweep.i), false) }, 0.35);
+      tl.call(hideCross, null, 2.5);
     }
     beatTl = tl;
   }
   const sync = () => { if (!beatTl || !auto) return; inView && !hovering ? beatTl.resume() : beatTl.pause(); };
   function stopAuto(mode = 'paused') {
-    auto = false; beatTl?.kill(); beatTl = null; hideCrossIfIdle();
+    auto = false; beatTl?.kill(); beatTl = null; hideCrossIfIdle(); caret(0);
     tabs.forEach((t) => gsap.set($('.scn_prog i', t), { scaleX: 0 }));
     setPlayUi(mode);
   }
@@ -389,7 +397,7 @@ async function initHero() {
   gsap.fromTo(el.fc, { strokeDasharray: len, strokeDashoffset: len }, { strokeDashoffset: 0, duration: 1.2, delay: 0.5, ease: 'power2.inOut', clearProps: 'strokeDasharray,strokeDashoffset' });
   gsap.from([el.band, el.hi, el.lo], { opacity: 0, duration: 0.8, delay: 1.1 });
   new IntersectionObserver(([e]) => { inView = e.intersectionRatio >= 0.3; sync(); }, { threshold: [0, 0.3, 0.6] }).observe(panel);
-  gsap.delayedCall(2.4, () => { if (auto) runBeat(); sync(); });
+  gsap.delayedCall(1.9, () => { if (auto) runBeat(); sync(); });
 }
 
 /* =====================================================================
@@ -403,34 +411,8 @@ function initMarquee() {
   $$('[role="img"]', clone).forEach((n) => n.removeAttribute('aria-label'));
 }
 
-/* =====================================================================
-   8. STICKY MOBILE DEMO BAR: after the hero, hidden over the final CTA
-   ===================================================================== */
-function initStickyCta() {
-  const bar = $('[data-sticky-cta]');
-  if (!bar) return;
-  const link = bar.querySelector('a');
-  let pastHero = false, atEnd = false, atPlans = false, atStory = false;
-  const update = () => {
-    const on = pastHero && !atEnd && !atPlans && !atStory;
-    bar.classList.toggle('is-visible', on);
-    bar.toggleAttribute('inert', !on);
-    link.tabIndex = on ? 0 : -1;
-  };
-  bar.toggleAttribute('inert', true);
-  new IntersectionObserver(([e]) => { pastHero = !e.isIntersecting && e.boundingClientRect.top < 0; update(); }).observe($('.section_hero'));
-  new IntersectionObserver(([e]) => { atEnd = e.isIntersecting; update(); }, { rootMargin: '0px 0px 0px 0px' }).observe($('[data-final-cta]'));
-  // Pricing has its own buttons; the bar would only cover them
-  // the story card plays on a timer on phones; the bar would cover its last chapter
-  const story = $('[data-stage]');
-  if (story) new IntersectionObserver(([e]) => { atStory = e.isIntersecting; update(); }, { threshold: 0.15 }).observe(story);
-  const plans = $('[data-plans]');
-  if (plans) new IntersectionObserver(([e]) => { atPlans = e.isIntersecting; update(); }).observe(plans);
-}
-
 initHero();
 initMarquee();
-initStickyCta();
 
 // Everything below the fold (pinned story, quote switcher, integration beams, feature scenes) loads once the
 // main thread is idle, so it never competes with the hero for first paint or input.

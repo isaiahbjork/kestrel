@@ -1,4 +1,4 @@
-// Home page, below the fold: lazy-loaded chunk (pinned story, metrics, quotes, orbit)
+// Home page, below the fold: lazy-loaded chunk (pinned story, metrics, quotes, connections register)
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
@@ -17,7 +17,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
    played chapter by chapter on a timer (tap, swipe, hold) on smaller screens.
    ===================================================================== */
 const CH = [[0.6, 2.6], [2.6, 5.2], [5.2, 7.6], [7.6, 10]]; // chapter windows on the timeline
-const SC = { x0: 40, x1: 426, y0: 18, y1: 230, vmin: 3.4, vmax: 5.0 };
+const SC = { w: 440, h: 268, x0: 46, x1: 426, y0: 18, y1: 230, vmin: 3.4, vmax: 5.2 };
 const scX = (i) => SC.x0 + (i * (SC.x1 - SC.x0)) / 11;
 const scY = (v) => SC.y1 - ((v - SC.vmin) / (SC.vmax - SC.vmin)) * (SC.y1 - SC.y0);
 const ARR_ACT = [3.62, 3.71, 3.8, 3.86, 3.97, 4.08];
@@ -25,11 +25,14 @@ const ARR_FC = [4.17, 4.27, 4.38, 4.49, 4.61, 4.74];
 const ARR_B = [0.035, 0.06, 0.092, 0.11, 0.13, 0.15];
 const line = (pts) => pts.map((p, i) => `${i ? 'L' : 'M'} ${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
 
-function drawStoryChart(svg) {
+function drawStoryChart(svg, { h: vbH = 268, big = false } = {}) {
   const M = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+  SC.h = vbH; SC.y1 = vbH - 38; SC.x0 = big ? 64 : 46; SC.y0 = big ? 26 : 18;
+  svg.setAttribute('viewBox', `0 0 ${SC.w} ${vbH}`);
+  svg.classList.toggle('is-big', big);
   let h = '';
-  [3.6, 4.0, 4.4, 4.8].forEach((v) => { h += `<line class="sc-grid" x1="${SC.x0}" x2="${SC.x1}" y1="${scY(v)}" y2="${scY(v)}"/><text x="0" y="${scY(v) + 4}">$${v.toFixed(1)}M</text>`; });
-  M.forEach((m, i) => { h += `<text x="${scX(i)}" y="254" text-anchor="middle">${m}</text>`; });
+  [3.6, 4.0, 4.4, 4.8].forEach((v) => { h += `<line class="sc-grid" x1="${SC.x0}" x2="${SC.x1}" y1="${scY(v)}" y2="${scY(v)}"/><text x="0" y="${scY(v) + (big ? 6 : 4)}">$${v.toFixed(1)}M</text>`; });
+  M.forEach((m, i) => { h += `<text x="${scX(i)}" y="${SC.h - 14}" text-anchor="middle">${m}</text>`; });
   h += `<line class="sc-today" x1="${scX(5)}" x2="${scX(5)}" y1="${SC.y0}" y2="${SC.y1}"/>`;
   ARR_ACT.forEach((v, i) => { h += `<rect class="sc-bar" data-bar x="${scX(i) - 9}" y="${scY(v)}" width="18" height="${SC.y1 - scY(v)}" rx="2"/>`; });
   const f = [ARR_ACT[5], ...ARR_FC], b = [0, ...ARR_B];
@@ -45,7 +48,7 @@ function initStory() {
   const section = $('[data-story]');
   if (!section) return;
   const pin = $('[data-story-pin]', section);
-  const stage = $('[data-stage]', section);
+  const stage = $('[data-stage]', section), clip = $('[data-stage-clip]', section);
   const caps = $$('[data-cap]', section);
   const ticks = $$('[data-tick]', section);
   const segs = $$('[data-seg] b', section);
@@ -55,15 +58,19 @@ function initStory() {
   const lgRows = $$('[data-lg]', stage), tray = $('[data-tray]', stage);
   const matched = $('[data-matched]', stage), liveCount = $('[data-live-count]', stage);
   const chartcard = $('[data-chartcard]', stage), chrome = $('[data-chrome]', stage), badge = $('[data-badge]', stage), capChip = $('[data-cap-chip]', stage);
-  const film = $$('[data-film-page]', stage), file = $('[data-file]', stage), after = $('[data-after]', stage);
+  const film = $$('[data-film-page]', stage), file = $('[data-file]', stage), after = $('[data-after]', stage), out = $('[data-out]', stage);
   const outLabel = $('[data-out-label]', stage), outMeta = $('[data-out-meta]', stage);
   const guidesSvg = $('[data-guides]', stage);
   const sc = $('[data-sc]', stage);
-  drawStoryChart(sc);
-  const bars = $$('[data-bar]', sc), act = $('[data-sc-actual]', sc), fc = $('[data-sc-fc]', sc), band = $('[data-sc-band]', sc), empty = $('[data-sc-empty]', sc);
+  let bars, act, fc, band, empty;
+  const drawChart = (opts) => {
+    drawStoryChart(sc, opts);
+    bars = $$('[data-bar]', sc); act = $('[data-sc-actual]', sc); fc = $('[data-sc-fc]', sc); band = $('[data-sc-band]', sc); empty = $('[data-sc-empty]', sc);
+  };
+  drawChart();
 
   const STATUS = ['Not connected', 'Connecting…', 'Read-only · 09:38'];
-  let chapter = -1;
+  let chapter = -1, chapterLock = null; // the timer-driven card names its own chapter
   function setChapter(i) {
     if (i === chapter) return;
     chapter = i;
@@ -76,15 +83,31 @@ function initStory() {
   function build() {
     extras.forEach((n) => n.remove()); extras = [];
     tl?.kill(); st?.kill(); st = null;
-    gsap.set([chartcard, chrome, badge, capChip, file, after, ...film, tray, ...lgRows, stamp, ...bars, act, fc, band, empty], { clearProps: 'all' });
+    gsap.set([stage, chartcard, chrome, badge, capChip, file, after, ...film, tray, ...lgRows, stamp], { clearProps: 'all' });
     const CLS = ['is-hot', 'is-filled', 'is-done', 'is-live', 'is-pending', 'is-page'];
     $$(CLS.map((c) => '.' + c).join(','), stage).forEach((n) => n.classList.remove(...CLS));
+    clip.classList.remove('is-cam'); clip.style.height = ''; out.style.height = '';
+    const wide = getComputedStyle(stage).gridTemplateColumns.split(' ').length > 1;
+    drawChart(wide && innerHeight > 860 ? { h: 316 } : undefined); // tall screens: the plot fills the column
+    // Stacked layouts: the card is a fixed frame with two scenes. Scene one is the sources and the ledger; in scene
+    // two the camera glides down to the forecast, which is drawn as tall as the frame allows.
+    let cam = 0;
+    if (!wide && !reduced) {
+      const S0 = stage.getBoundingClientRect(), cs = getComputedStyle(stage);
+      const frame = Math.round($('.stage_col.is-ledger', stage).getBoundingClientRect().bottom - S0.top + parseFloat(cs.paddingBottom));
+      const scR = sc.getBoundingClientRect();
+      const rest = S0.bottom - tray.getBoundingClientRect().top - scR.height; // tray, label, card padding
+      const svgH = Math.max(scR.height, frame - parseFloat(cs.paddingTop) - rest);
+      drawChart({ h: Math.min(420, Math.round((svgH / scR.width) * SC.w)), big: true });
+      out.style.height = `${out.offsetHeight}px`; // the page header added in the last chapter must not push the file tile down
+      clip.style.height = `${frame}px`; clip.classList.add('is-cam');
+      cam = Math.max(0, Math.round(stage.getBoundingClientRect().height - frame));
+    }
     const S = stage.getBoundingClientRect();
     const rel = (el) => { const r = el.getBoundingClientRect(); return { x: r.left - S.left, y: r.top - S.top, w: r.width, h: r.height }; };
     const ns = 'http://www.w3.org/2000/svg';
     guidesSvg.setAttribute('viewBox', `0 0 ${S.width} ${S.height}`);
     guidesSvg.innerHTML = '';
-    const wide = getComputedStyle(stage).gridTemplateColumns.split(' ').length > 1;
 
     // class/text switches keyed to timeline time, so scrubbing backwards undoes them
     const marks = [];
@@ -159,6 +182,7 @@ function initStory() {
 
     /* 03 Forecast: matched rows become the Jan–Jun bars, then the line, then the range */
     const t3 = CH[2][0];
+    if (cam) tl.to(stage, { y: -cam, duration: 0.75, ease: 'power3.inOut' }, t3);
     tl.to(empty, { opacity: 0, duration: 0.3 }, t3);
     gsap.set(bars, { opacity: 0 });
     const visRows = lgRows.filter((r) => r.offsetParent !== null);
@@ -190,7 +214,7 @@ function initStory() {
     const pFrom = rel(wide ? payRow : $('[data-src="payroll"]', stage)), pTo = rel(capChip);
     const pt = document.createElement('div'); pt.className = 'traveler'; pt.setAttribute('aria-hidden', 'true'); pt.textContent = capChip.textContent;
     stage.appendChild(pt); extras.push(pt);
-    gsap.set(pt, { left: 0, top: 0, x: pFrom.x, y: pFrom.y, width: pFrom.w, height: pFrom.h, opacity: 0, borderRadius: 999 });
+    gsap.set(pt, { left: 0, top: 0, x: pFrom.x, y: pFrom.y, width: pFrom.w, height: pFrom.h, opacity: 0, borderRadius: 999, fontSize: 12 });
     at(t3 + 0.9, (on) => payRow.classList.toggle('is-hot', on));
     tl.set(pt, { opacity: 1 }, t3 + 1.0);
     tl.to(pt, { x: pTo.x, width: pTo.w, duration: 0.9, ease: 'power3.inOut' }, t3 + 1.0);
@@ -217,7 +241,7 @@ function initStory() {
       marks.forEach(([time, fn]) => { const on = t >= time; const was = last >= time; if (on !== was || last < 0) fn(on); });
       every.forEach((fn) => fn(t));
       last = t;
-      setChapter(chapterAt(t));
+      setChapter(chapterLock ?? chapterAt(t));
       ticks.forEach((tk, j) => gsap.set($('i', tk), { scaleX: Math.min(1, Math.max(0, (t - CH[j][0]) / (CH[j][1] - CH[j][0]))) }));
     }
     sync(0);
@@ -257,9 +281,10 @@ function initStory() {
     const segFill = (k, v) => segs[k] && gsap.set(segs[k], { scaleX: v });
     const replay = document.createElement('button');
     replay.type = 'button'; replay.className = 'stage_replay'; replay.textContent = 'Replay';
-    replay.hidden = true; stage.after(replay); extras.push(replay);
+    replay.hidden = true; clip.after(replay); extras.push(replay);
     function play(k) {
       run?.kill(); i = k; done = false; replay.hidden = true;
+      chapterLock = k; setChapter(k);
       segs.forEach((_, j) => segFill(j, j < k ? 1 : 0));
       tl.time(CH[k][0]);
       run = gsap.timeline({ paused: !inView || held, onComplete: next });
@@ -276,7 +301,7 @@ function initStory() {
     }
     const sync = () => run && (inView && !held ? run.resume() : run.pause());
     const io = new IntersectionObserver(([e]) => { inView = e.intersectionRatio >= 0.6; sync(); }, { threshold: [0, 0.6] });
-    io.observe(stage);
+    io.observe(clip);
     replay.addEventListener('click', (e) => { e.stopPropagation(); loops = 0; play(0); sync(); });
     let down = null;
     const onDown = (e) => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; down.hold = setTimeout(() => { held = true; sync(); }, 280); };
@@ -286,17 +311,18 @@ function initStory() {
       held = false; down = null;
       if (wasHeld) { sync(); return; }
       if (Math.abs(dy) > 24 && Math.abs(dy) > Math.abs(dx)) { sync(); return; } // a scroll, not a tap
-      const r = stage.getBoundingClientRect();
+      const r = clip.getBoundingClientRect();
       const dir = Math.abs(dx) > 40 ? (dx < 0 ? 1 : -1) : e.clientX < r.left + r.width / 3 ? -1 : e.clientX > r.right - r.width / 3 ? 1 : 0;
       if (!dir) { sync(); return; }
       loops = 0;
       play(Math.min(CH.length - 1, Math.max(0, i + dir))); sync();
     };
-    stage.addEventListener('pointerdown', onDown);
-    stage.addEventListener('pointerup', onUp);
-    stage.addEventListener('pointercancel', () => { if (down) clearTimeout(down.hold); down = null; held = false; sync(); });
+    const onCancel = () => { if (down) clearTimeout(down.hold); down = null; held = false; sync(); };
+    clip.addEventListener('pointerdown', onDown);
+    clip.addEventListener('pointerup', onUp);
+    clip.addEventListener('pointercancel', onCancel);
     play(0);
-    return { stop: () => { run?.kill(); io.disconnect(); stage.removeEventListener('pointerdown', onDown); stage.removeEventListener('pointerup', onUp); } };
+    return { stop: () => { run?.kill(); io.disconnect(); chapterLock = null; clip.removeEventListener('pointerdown', onDown); clip.removeEventListener('pointerup', onUp); clip.removeEventListener('pointercancel', onCancel); } };
   }
 
   setup();
@@ -401,76 +427,66 @@ function initQuotes() {
 }
 
 /* =====================================================================
-   6. INTEGRATIONS: beams of light run from each source into the hub
+   6. INTEGRATIONS: the connections register. Twelve hairline cells; the
+   filter never takes one away. Matches sort to the front (GSAP Flip) and the
+   others dim, so the grid keeps its height and the page below never jumps.
    ===================================================================== */
-function initBeams() {
-  const root = $('[data-beams]');
+function initRegister() {
+  const root = $('[data-reg]');
   if (!root) return;
-  const svg = $('[data-beams-svg]', root);
-  const srcs = $$('[data-beam-src]', root);
-  const core = $('[data-hub]', root);
-  const rings = $$('[data-hub-ring]', root);
-  const countEl = $('[data-hub-count]', root);
-  const NS = 'http://www.w3.org/2000/svg';
-  const beams = srcs.map((el) => ({ el, p: { v: 0 } }));
-  const mk = (cls, d) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('class', cls); p.setAttribute('d', d); p.setAttribute('pathLength', '100'); svg.appendChild(p); return p; };
+  const list = $('[data-reg-list]', root), cells = $$('.conn', list), btns = $$('[data-filter]', root);
+  const thumb = $('.reg_thumb', root), count = $('[data-reg-count]', root), note = $('[data-reg-note]', root), live = $('[data-reg-live]', root);
+  const NOTE = { all: 'last sync 09:38', in: 'read-only, narrowest scope', out: 'to places you choose', access: 'sign-in and API' };
+  const SAY = { all: 'All 12 connections', in: '6 read-only sources', out: '4 places Kestrel sends to', access: '2 access connections' };
+  const place = () => { const on = btns.find((b) => b.getAttribute('aria-pressed') === 'true'); thumb.style.width = `${on.offsetWidth}px`; thumb.style.transform = `translateX(${on.offsetLeft}px)`; };
+  place();
+  document.fonts?.ready.then(place);
+  window.addEventListener('resize', place);
 
-  function layout() {
-    const rb = root.getBoundingClientRect(), cb = core.getBoundingClientRect();
-    if (!rb.width) return;
-    const hy = cb.top + cb.height / 2 - rb.top;
-    svg.setAttribute('viewBox', `0 0 ${rb.width} ${rb.height}`);
-    svg.textContent = '';
-    beams.forEach((b) => {
-      const r = b.el.getBoundingClientRect();
-      const left = !!b.el.closest('.is-left');
-      const x1 = (left ? r.right : r.left) - rb.left, y1 = r.top + r.height / 2 - rb.top;
-      const x2 = (left ? cb.left : cb.right) - rb.left, y2 = hy + (y1 - hy) * 0.16;
-      const dx = (x2 - x1) * 0.6;
-      const d = `M${x1.toFixed(1)} ${y1.toFixed(1)} C ${(x1 + dx).toFixed(1)} ${y1.toFixed(1)}, ${(x2 - dx).toFixed(1)} ${y2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
-      b.base = mk('b-base', d);
-      b.tail = mk('b-tail', d); b.tail.style.strokeDasharray = '22 300';
-      b.head = mk('b-head', d); b.head.style.strokeDasharray = '3 300';
-      draw(b);
-    });
+  // Only cells that stay in the selection travel (Flip); the others fade out, take their new slot and fade
+  // back, so nothing ever crosses over anything else.
+  let kind = 'all', FlipP = null, flip = null;
+  async function apply(next) {
+    if (next === kind) return;
+    kind = next;
+    btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === next)));
+    place();
+    let Flip = null;
+    if (!reduced) {
+      FlipP ??= import('gsap/Flip').then((m) => { gsap.registerPlugin(m.Flip); return m.Flip; });
+      Flip = await FlipP;
+      if (next !== kind) return; // a newer choice won while Flip loaded
+    }
+    flip?.progress(1); flip = null;
+    gsap.killTweensOf(cells); gsap.set(cells, { clearProps: 'opacity,transform' });
+    const on = cells.filter((c) => next === 'all' || c.dataset.kind === next), off = cells.filter((c) => !on.includes(c));
+    const movers = Flip ? on.filter((c) => !c.classList.contains('is-off')) : [];
+    const faders = cells.filter((c) => !movers.includes(c));
+    const commit = () => {
+      if (next !== kind) return;
+      const state = movers.length ? Flip.getState(movers) : null;
+      [...on, ...off].forEach((c) => list.appendChild(c));
+      cells.forEach((c) => c.classList.toggle('is-off', off.includes(c)));
+      count.textContent = `${on.length} of ${cells.length}`;
+      note.textContent = NOTE[next];
+      live.textContent = `${SAY[next]} shown first.`;
+      if (state) flip = Flip.from(state, { duration: 0.6, ease: 'power3.inOut', stagger: 0.018, zIndex: 2 });
+      if (Flip && faders.length) {
+        const shown = [...on, ...off].filter((c) => faders.includes(c));
+        gsap.fromTo(shown, { opacity: 0, y: 10 }, { opacity: (i, el) => (off.includes(el) ? 0.34 : 1), y: 0, duration: 0.45, ease: 'power2.out', delay: state ? 0.36 : 0.04, stagger: 0.022, clearProps: 'opacity,transform' });
+      }
+    };
+    if (Flip && faders.length) gsap.to(faders, { opacity: 0, duration: 0.16, ease: 'power1.in', onComplete: commit });
+    else commit();
   }
-  function draw(b) {
-    if (!b.tail) return;
-    const t = b.p.v * 122;
-    b.tail.style.strokeDashoffset = 22 - t;
-    b.head.style.strokeDashoffset = 3 - t;
-    const on = b.p.v > 0 && b.p.v < 1;
-    b.tail.style.opacity = on ? 1 : 0;
-    b.head.style.opacity = on ? 1 : 0;
-  }
-  let lastWidth = 0;
-  new ResizeObserver(() => { if (root.offsetWidth !== lastWidth) { lastWidth = root.offsetWidth; layout(); } }).observe(root);
-  document.fonts?.ready.then(layout);
+  btns.forEach((b) => b.addEventListener('click', () => apply(b.dataset.filter)));
+
   if (reduced) return;
-
-  let rows = 2184, lastPulse = 0;
-  function arrive() {
-    const now = performance.now();
-    rows += 7;
-    countEl.textContent = rows.toLocaleString('en-US');
-    if (now - lastPulse < 260) return;
-    lastPulse = now;
-    const ring = rings[(now / 260 | 0) % rings.length];
-    gsap.fromTo(ring, { scale: 1, opacity: 0.5 }, { scale: 1.4, opacity: 0, duration: 1.2, ease: 'power2.out' });
-    gsap.fromTo(core, { scale: 1.03 }, { scale: 1, duration: 0.5, ease: 'power2.out' });
-  }
-  // One steady cadence: a beam leaves every 0.5 s, alternating sides, each source once per 6 s
-  const DUR = 1.6, GAP = 0.5, CYCLE = GAP * beams.length;
-  const order = beams.map((_, i) => (i % 2 ? 6 + (i >> 1) : i >> 1));
-  const tls = beams.map((b, i) => {
-    const slot = order.indexOf(i);
-    const tl = gsap.timeline({ repeat: -1, repeatDelay: CYCLE - DUR, delay: slot * GAP, paused: true });
-    tl.call(() => { b.el.classList.add('is-hot'); b.base?.classList.add('is-hot'); });
-    tl.fromTo(b.p, { v: 0 }, { v: 1, duration: DUR, ease: 'power1.in', onUpdate: () => draw(b) });
-    tl.call(() => { b.el.classList.remove('is-hot'); b.base?.classList.remove('is-hot'); arrive(); });
-    return tl;
+  gsap.set(cells, { opacity: 0, y: 14 });
+  ScrollTrigger.create({
+    trigger: list, start: 'top 84%', once: true,
+    onEnter: () => gsap.to(cells, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out', stagger: 0.035, clearProps: 'opacity,transform' }),
   });
-  ScrollTrigger.create({ trigger: root, start: 'top bottom', end: 'bottom top', onToggle: (self) => tls.forEach((t) => (self.isActive ? t.play() : t.pause())) });
 }
 
 /* =====================================================================
@@ -603,7 +619,7 @@ function initSecurity() {
 initStory();
 initMetrics();
 initQuotes();
-initBeams();
+initRegister();
 initFeatures();
 initSecurity();
 ScrollTrigger.refresh();
