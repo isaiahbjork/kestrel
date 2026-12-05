@@ -1254,7 +1254,7 @@ textarea.form_input { min-height: 112px; resize: vertical; }
   .lg_row:nth-child(n+5) { display: none; }
   .match_slot { height: 30px; }
   .filetile { margin-top: 12px; padding: 10px 14px; }
-  .filetile div > span { display: none; }
+  .filetile > div:not(.filetile_share) > span { display: none; }
   .filetile_share { margin-top: 4px; padding-top: 6px; }
   .story_foot { margin-top: 10px; }
 }
@@ -1283,3 +1283,14 @@ textarea.form_input { min-height: 112px; resize: vertical; }
 }
 .testimonial_quote blockquote { font-size: clamp(28px, 3vw, 40px); }
 .footer_component { padding-bottom: var(--s-48); }
+
+/* Capacity driver sits in the empty lower-right of the plot, clear of the range and its label */
+.sc_legend .sc_chip { position: static; padding: 1px 8px; font-size: 11.5px; }
+/* One CTA colour on the first screen: the nav's button stays ink, the hero's is the rust one */
+.navbar_component .navbar_buttons .button:not(.is-ghost) { background: var(--ink); border-color: var(--ink); }
+.navbar_component .navbar_buttons .button:not(.is-ghost):hover { background: var(--ink-2); border-color: var(--ink-2); }
+/* Quote cards keep one height whichever card is open */
+.quote-card_figure-label { min-height: 2.9em; }
+/* Tablets: the card spans its column, and the caption lines up with the card's top */
+@media (min-width: 768px) and (max-width: 899px) { .stage { max-width: none; } }
+@media (min-width: 900px) and (max-width: 1099px) { .section_story .container-large { align-items: start; } .story_top { align-self: start; } .story_foot { align-self: start; } }

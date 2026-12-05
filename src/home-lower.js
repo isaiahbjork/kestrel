@@ -79,7 +79,7 @@ function initStory() {
     caps.forEach((c, j) => { const on = j === cap + 1; c.classList.toggle('is-on', on); if (j) c.setAttribute('aria-hidden', String(!on)); });
   }
   // a caption claims a result only once it is on screen: "1,198 matched" waits for the count, and so on
-  const PAYOFF = [CH[0][0] + 0.2, CH[1][0] + 2.2, CH[2][0] + 1.6, CH[3][0] + 0.5];
+  const PAYOFF = [CH[0][0] + 0.2, CH[1][0] + 1.5, CH[2][0] + 0.4, CH[3][0] + 0.3];
   const capAt = (t) => PAYOFF.filter((p) => t >= p).length - 1;
   const chapterAt = (t) => CH.findIndex(([a, b], i) => t < b || i === CH.length - 1) - (t < CH[0][0] ? 1 : 0);
 
@@ -87,7 +87,7 @@ function initStory() {
   function build() {
     extras.forEach((n) => n.remove()); extras = [];
     tl?.kill(); st?.kill(); st = null;
-    gsap.set([stage, chartcard, chrome, badge, capChip, legend, file, after, ...film, tray, ...lgRows, stamp], { clearProps: 'all' });
+    gsap.set([stage, chartcard, chrome, badge, capChip, legend, file, after, ...film, tray, match, ...lgRows, stamp], { clearProps: 'all' });
     const CLS = ['is-hot', 'is-filled', 'is-done', 'is-live', 'is-pending', 'is-page'];
     $$(CLS.map((c) => '.' + c).join(','), stage).forEach((n) => n.classList.remove(...CLS));
     clip.classList.remove('is-cam'); clip.style.height = ''; out.style.height = '';
@@ -123,7 +123,7 @@ function initStory() {
     /* 01 Connect */
     const every = []; // per-frame updaters, written only when their value changes
     sources.forEach((src, i) => {
-      const t = CH[0][0] + 0.15 + i * 0.38;
+      const t = CH[0][0] + 0.15 + i * 0.32;
       const label = $('[data-status-text]', src);
       let was = -1;
       every.push((now) => {
@@ -134,11 +134,11 @@ function initStory() {
       });
       const n = $('[data-count-to]', src), to = +n.dataset.countTo, o = { v: 0 };
       n.textContent = '0';
-      tl.to(o, { v: to, duration: 0.9, ease: 'power2.out', onUpdate: () => (n.textContent = Math.round(o.v).toLocaleString('en-US')) }, t + 0.3);
+      tl.to(o, { v: to, duration: 0.6, ease: 'power2.out', onUpdate: () => (n.textContent = Math.round(o.v).toLocaleString('en-US')) }, t + 0.2);
     });
     let liveWas = -1;
     every.push((now) => {
-      const k = sources.filter((_, i) => now >= CH[0][0] + 0.6 + i * 0.38).length;
+      const k = sources.filter((_, i) => now >= CH[0][0] + 0.6 + i * 0.32).length;
       if (k !== liveWas) { liveWas = k; liveCount.textContent = k; }
     });
 
@@ -186,10 +186,10 @@ function initStory() {
 
     /* 03 Forecast: matched rows become the Jan–Jun bars, then the line, then the range */
     const t3 = CH[2][0];
-    if (cam) { tl.to(stage, { y: -cam, duration: 0.75, ease: 'power3.inOut' }, t3); tl.to(tray, { opacity: 0, duration: 0.3 }, t3); }
+    if (cam) { tl.to(stage, { y: -cam, duration: 0.75, ease: 'power3.inOut' }, t3); tl.to([tray, match], { opacity: 0, duration: 0.3 }, t3); }
     tl.to(empty, { opacity: 0.45, duration: 0.4 }, t3 + 1.5);
     const ghostLabel = $('text', empty);
-    at(t3 + 1.7, (on) => { ghostLabel.textContent = on ? 'Spreadsheet $4.95M, outside the range' : 'Spreadsheet: one number, $4.95M'; });
+    at(t3 + 1.7, (on) => { ghostLabel.textContent = on ? 'Spreadsheet $4.95M · range $4.59–4.89M' : 'Spreadsheet: one number, $4.95M'; });
     tl.fromTo(legend, { opacity: 0 }, { opacity: 1, duration: 0.4, immediateRender: true }, t3 + 0.4);
     gsap.set(bars, { opacity: 0 });
     const visRows = lgRows.filter((r) => r.offsetParent !== null);
@@ -215,7 +215,7 @@ function initStory() {
     tl.to(bars, { opacity: 0.5, duration: 0.4 }, t3 + 1.45);
     tl.fromTo(fc, { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.7, ease: 'power1.inOut', immediateRender: true }, t3 + 1.5);
     tl.fromTo(band, { opacity: 0 }, { opacity: 1, duration: 0.5, immediateRender: true }, t3 + 1.75);
-    tl.fromTo(badge, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.3, immediateRender: true }, t3 + 2.05);
+    gsap.set(badge, { opacity: 0 });
     // payroll's capacity row joins the model as a driver
     const payRow = $('[data-src="payroll"] [data-key-row]', stage);
     const pFrom = rel(wide ? payRow : $('[data-src="payroll"]', stage)), pTo = rel(capChip);
@@ -234,6 +234,7 @@ function initStory() {
     at(t4 + 0.05, (on) => { outLabel.textContent = on ? 'Board pack · Q3 FY26' : 'ARR forecast · FY26'; outMeta.textContent = on ? '14 pages' : 'Halyard'; chartcard.classList.toggle('is-page', on); });
     tl.fromTo(chrome, { height: 0, opacity: 0, marginBottom: 0 }, { height: 26, opacity: 1, marginBottom: 6, duration: 0.45, immediateRender: true }, t4 + 0.1);
     tl.to([badge, capChip], { opacity: 0, duration: 0.25 }, t4 + 0.1);
+    if (!wide) tl.to(legend, { opacity: 0, duration: 0.25 }, t4 + 0.1);
     const k4 = wide ? (innerHeight > 860 ? 1 : 0.9) : 0.66, H4 = chartcard.offsetHeight + 32; // chrome adds 26 + 6
     tl.to(chartcard, { scale: k4, boxShadow: '0 30px 60px -36px rgba(15,17,19,.55)', duration: 0.7, ease: 'power3.inOut' }, t4 + 0.2);
     if (wide) tl.to(after, { y: -H4 * (1 - k4) + 4, duration: 0.7, ease: 'power3.inOut' }, t4 + 0.2);
@@ -248,7 +249,7 @@ function initStory() {
       marks.forEach(([time, fn]) => { const on = t >= time; const was = last >= time; if (on !== was || last < 0) fn(on); });
       every.forEach((fn) => fn(t));
       last = t;
-      setChapter(chapterLock ?? chapterAt(t), capAt(t));
+      setChapter(capAt(t), capAt(t));
       ticks.forEach((tk, j) => gsap.set($('i', tk), { scaleX: Math.min(1, Math.max(0, (t - CH[j][0]) / (CH[j][1] - CH[j][0]))) }));
     }
     sync(0);
@@ -305,7 +306,7 @@ function initStory() {
     replay.hidden = true; clip.after(replay); extras.push(replay);
     function play(k) {
       run?.kill(); i = k; done = false; replay.hidden = true;
-      chapterLock = k; setChapter(k, capAt(tl.time()));
+      chapterLock = k; setChapter(capAt(tl.time()), capAt(tl.time()));
       segs.forEach((_, j) => segFill(j, j < k ? 1 : 0));
       tl.time(CH[k][0]);
       run = gsap.timeline({ paused: !inView || held, onComplete: next });

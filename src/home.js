@@ -207,7 +207,7 @@ async function initHero() {
     if (!Flip) return;
     if (state) acctFlip = Flip.from(state, { duration: 0.6, ease: 'power3.inOut', stagger: 0.03, zIndex: 2 });
     const enter = rows.map((r) => accts[r[0]]).filter((n) => !stay.includes(n));
-    if (enter.length) gsap.fromTo(enter, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out', delay: state ? 0.3 : 0.05, stagger: 0.05, clearProps: 'opacity,transform' });
+    if (enter.length) gsap.fromTo(enter, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out', delay: state ? 0.12 : 0, stagger: 0.04, clearProps: 'opacity,transform' });
   }
 
   function setReadout(key, animate) {
