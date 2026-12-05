@@ -50,12 +50,12 @@ marketing site, built the way a Webflow export is structured so it ports 1:1 int
 ## Quality
 | Lighthouse (live, GitHub Pages, 2026-12-04, round 3) | Perf | A11y | Best practices | SEO |
 |---|---|---|---|---|
-| Home, mobile (Moto G / slow 4G) | 100 | 100 | 100 | 100 |
+| Home, mobile (Moto G / slow 4G) | 99 | 100 | 100 | 100 |
 | Home, desktop | 100 | 100 | 100 | 100 |
-| Pricing, mobile | 100 | 100 | 100 | 100 |
+| Pricing, mobile | 99 | 100 | 100 | 100 |
 
-Home mobile: LCP 1.6 s, TBT 30 ms, CLS 0; pricing mobile LCP 1.5 s (final live run). Earlier runs the same evening, with the
-machine under heavy load, scored 99 on home and pricing mobile.
+Final live run: home mobile LCP 1.7 s, TBT 30 ms, CLS 0; pricing mobile LCP 2.0 s. Measured with the machine under heavy load
+(load average 13–18); earlier runs of near-identical builds scored 100 on both.
 JS: 51 KB gzip shared (GSAP + ScrollTrigger + Lenis) + 7 KB hero, Flip 9 KB loaded after first paint, and the below-the-fold chunk
 (story, quotes, register, feature scenes, security) 11 KB gzip loaded on idle. CSS is inlined. Fonts: 4 WOFF2 files, only the
 heading face preloaded, metric-matched fallbacks.
