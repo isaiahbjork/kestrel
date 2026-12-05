@@ -385,13 +385,21 @@ async function initHero() {
   const KEYS = {
     base: ['base', 'baseline', 'reset', 'default', 'current', 'plan'],
     hire: ['hire', 'hiring', 'hires', 'ae', 'aes', 'rep', 'reps', 'sales', 'headcount', 'quota', 'seller', 'sellers'],
-    lose: ['lose', 'losing', 'lost', 'largest', 'biggest', 'top', 'brightwater', 'whale', 'customer'],
+    lose: ['lose', 'losing', 'lost', 'largest', 'biggest', 'top', 'brightwater', 'whale', 'customer', 'account', 'accounts', 'client'],
     price: ['price', 'prices', 'pricing', 'raise', 'increase', 'uplift', 'renewal', 'renewals', '%'],
     smb: ['smb', 'small', 'churn', 'churns', 'retention', 'logos'],
   };
   const words = (q) => q.toLowerCase().replace(/[^a-z0-9% ]/g, ' ').split(/\s+/).filter(Boolean);
   const scoreOf = (q, k) => words(q).reduce((n, w) => n + (KEYS[k].some((kw) => kw === w || (w.length >= 3 && kw.startsWith(w)) || (w.endsWith('%') && kw === '%')) ? 1 : 0), 0);
   const matches = (q) => ORDER.map((k) => [k, scoreOf(q, k)]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).map(([k]) => k);
+  // A query only runs a scenario when most of what it says is something that scenario models: "hire 10 engineers"
+  // is not "Hire 4 AEs", so it gets the list of the five saved scenarios instead and the chart stays as it is.
+  const STOP = new Set(['a', 'an', 'the', 'our', 'we', 'in', 'at', 'by', 'of', 'to', 'up', 'down', 'if', 'what', 'about', 'and', 'for', 'on', 'with', 'is', 'points', 'point', 'pts', 'pt', 'q1', 'q2', 'q3', 'q4', 'fy26', 'next', 'this', 'year', 'quarter', 'scenario', 'case']);
+  const fits = (q, k) => {
+    const c = words(q).filter((w) => !STOP.has(w) && !/^\d+$/.test(w));
+    if (!c.length) return k === 'base' && /base/.test(q.toLowerCase());
+    return scoreOf(c.join(' '), k) / c.length >= 0.6;
+  };
   const suggest = document.createElement('div');
   suggest.className = 'hp_suggest'; suggest.hidden = true; suggest.setAttribute('role', 'group'); suggest.setAttribute('aria-label', 'Suggested scenarios');
   suggest.innerHTML = '<p data-suggest-msg>Try one of these</p>' + ORDER.map((k) => `<button type="button" data-suggest="${k}">${SCENARIOS[k].prompt}</button>`).join('');
@@ -412,22 +420,22 @@ async function initHero() {
     hint.hidden = true; // a new query clears the last mapping note
     const q = cmd.value.trim(), m = q ? matches(q) : ORDER;
     tabs.forEach((t) => t.classList.toggle('is-filtered', !m.includes(t.dataset.key)));
-    if (!m.length && q.length > 2) showSuggest(true, 'No scenario for that yet. Try one of these:'); else showSuggest(false);
+    if (!m.length && q.length > 2) showSuggest(true, 'This demo has 5 scenarios. Try one:'); else showSuggest(false);
   });
   cmd.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { showSuggest(false); return; }
     if (e.key !== 'Enter') return;
     e.preventDefault();
-    const q = cmd.value.trim(), m = q ? matches(q) : [];
+    const q = cmd.value.trim(), m = q ? matches(q).filter((k) => fits(q, k)) : [];
     flashKey();
     tabs.forEach((t) => t.classList.remove('is-filtered'));
     if (m.length) {
       showSuggest(false); select(m[0]);
       const exact = q.toLowerCase() === SCENARIOS[m[0]].prompt.toLowerCase();
-      if (!exact) showHint(`Closest of 5 saved scenarios: ${SCENARIOS[m[0]].label}`);
+      if (!exact) showHint(`Closest of the 5 saved scenarios: ${SCENARIOS[m[0]].label}`);
       el.live.textContent = `${exact ? '' : `Closest of 5 saved scenarios: ${SCENARIOS[m[0]].label}. `}${el.live.textContent}`;
     }
-    else showSuggest(true, q ? `Nothing modelled for “${q}”. Try one of these:` : 'Try one of these:');
+    else showSuggest(true, q ? 'This demo has 5 scenarios. Try one:' : 'Try one of these:');
   });
   cmd.addEventListener('blur', () => { tabs.forEach((t) => t.classList.remove('is-filtered')); showSuggest(false); });
 

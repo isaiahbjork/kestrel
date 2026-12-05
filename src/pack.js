@@ -53,7 +53,7 @@ export function createPack(root, { S, ACTUAL, PLAN, reduced = false, onInput = (
     const P = (arr) => arr.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
     const act = P(ACTUAL.map((v, i) => [x(i), y(v)])), fc = P(f.map((v, i) => [x(i + 5), y(v)]));
     const band = P([...f.map((v, i) => [x(i + 5), y(v + b[i])]), ...f.map((v, i) => [x(i + 5), y(v - b[i])]).reverse()]);
-    const grid = [4.0, 4.5, 5.0].map((v) => `<line class="c-grid" x1="6" x2="${W - 6}" y1="${y(v)}" y2="${y(v)}"/><text x="${W - 6}" y="${y(v) - 2.5}" text-anchor="end">${v.toFixed(1)}</text>`).join('');
+    const grid = [4.0, 4.5, 5.0].map((v) => `<line class="c-grid" x1="6" x2="${W - 6}" y1="${y(v)}" y2="${y(v)}"/><text x="6" y="${y(v) + 9}">${v.toFixed(1)}</text>`).join('');
     return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${grid}
       <line class="c-plan" x1="6" x2="${W - 6}" y1="${y(PLAN)}" y2="${y(PLAN)}"/>
       <polygon class="c-band" points="${band}"/><polyline class="c-act" points="${act}"/><polyline class="c-fc" points="${fc}"/>
@@ -107,13 +107,13 @@ export function createPack(root, { S, ACTUAL, PLAN, reduced = false, onInput = (
       const up = k === 'price';
       const rows = [['Kittering', '$193k', up ? '+$12k' : '—', 'is-up'], ['Fenwick Co.', '$128k', up ? '+$8k' : '—', 'is-up'], ['Lowmoor', '$88k', up ? '+$5k' : '—', 'is-up'], ['Tidewell', '$22k', up ? 'At risk' : '—', 'is-down']];
       return `${head('p9', k)}<div class="pg_body pg_two"><div class="pg_rows">${rows.map((r) => `<div class="pg_row"><span>${r[0]}</span><span>${r[1]}</span><span class="${up ? r[3] : ''}">${r[2]}</span></div>`).join('')}</div><div>
-        ${kv('Q4 renewals', '38', delta('$1.42M ARR up for renewal', ''), ' is-s')}
+        ${kv('Q4 renewals', '38', delta('$1.42M of ARR due', ''), ' is-s')}
         ${kv('List-price uplift', up ? '+6%' : '0%', delta(up ? '+$0.15M by December' : 'Renewals at list', up ? 'is-up' : ''), ' is-s')}
         </div></div>`;
     },
     p10: (k) => {
       const lose = k === 'lose';
-      const rows = [['Brightwater', 'ENT', '$384k', lose ? 'Lost · Sep' : 'Renews Sep'], ['Kittering', 'ENT', '$193k', 'Renews Nov'], ['Fenwick Co.', 'MID', '$128k', 'Renews Oct'], ['Lowmoor', 'MID', '$88k', 'Renews Jan'], ['Moss &amp; Vale', 'MID', '$51k', 'Renews Mar']];
+      const rows = [['Brightwater', 'ENT', '$384k', lose ? 'Lost · Sep' : 'Renews Sep'], ['Kittering', 'ENT', '$193k', 'Renews Nov'], ['Fenwick Co.', 'MID', '$128k', 'Renews Oct'], ['Lowmoor', 'MID', '$88k', 'Renews Jan']];
       return `${head('p10', k)}<div class="pg_body"><div class="pg_rows is-4">${rows.map((r, i) => `<div class="pg_row${lose && !i ? ' is-strike' : ''}"><span>${r[0]}</span><span>${r[1]}</span><span>${r[2]}</span><span class="${lose && !i ? 'is-down' : ''}">${r[3]}</span></div>`).join('')}</div>
         <p class="pg_note">${lose ? 'Top five: 18% of ARR, down from 27%.' : 'Top five: 27% of ARR. No single account above 10%.'}</p></div>`;
     },
@@ -149,7 +149,7 @@ export function createPack(root, { S, ACTUAL, PLAN, reduced = false, onInput = (
     a.className = 'pg'; a.dataset.pg = id; a.innerHTML = PAGE[id](k) + '<i class="pg_shade"></i>';
     return a;
   }
-  const label = (id) => (id === 'cover' ? 'Cover' : id === 'toc' ? 'Contents' : `p.${id.slice(1)} / 14`);
+  const label = (id) => (id === 'cover' ? 'Cover' : id === 'toc' ? 'Contents' : `p.${id.slice(1)}`);
   function ui(announce) {
     where.textContent = label(at);
     const i = SHEETS.indexOf(at);
@@ -242,7 +242,7 @@ export function createPack(root, { S, ACTUAL, PLAN, reduced = false, onInput = (
     // tour beats: page 6 first (not on phones: one turn per scenario there), then the page that explains it
     beat: (k, phase) => { if (phase === 1 && !phone.matches) turn('p6', k); if (phase === 2) turn(EXPLAIN[k], k); },
     riffle,
-    rest: () => riffle(),
+    rest: () => turn('p6', 'base'), // the tour ends on the forecast page, not the cover
     get page() { return at; },
   };
 }

@@ -38,3 +38,22 @@ Then: deploy, verify live, Lighthouse x3, one Opus judge, cover/shots, README/up
   re-rendered, README/upwork.md updated, main pushed ("Update site"), node_modules/dist/lh deleted
 
 ## Done. Not done: /security/ page, /customers/ rebuild, 2nd judge (none run)
+
+## Round 4b (team lead, after the judge): keep the pack, fix the rest
+- [ ] hero: pack larger + legible at 1440/1280, no tuck, buttons under the sub; tablets: pack under the panel
+- [ ] one headline font (Newsreader) incl. hero H1 + subpages; preload the serif
+- [ ] claims agree (CTA, /pricing/ FAQ, audit-trail feature, plans Growth, EU badge)
+- [ ] unmatched command-bar input: "This demo has 5 scenarios" + leave the chart
+- [ ] lighter Contents block; /pricing/ sticky compare head + bottom buttons + Starter label
+- [ ] /customers/ rebuild (featured Halyard, chips, sparks, stats band); /security/ page; footer links; phone chip fade
+- [ ] deploy, LH x3, judge #2 (last), cover/shots/video, README
+
+## Round 4c (3rd agent, 2026-12-05 afternoon)
+- Checked the cut-off /customers/ edits: gen_cms builds clean; 4b checklist items were all in place (and judged 8 live)
+- Judge #2 (8/10) fixes: running-head centre label removed (nav collision), folios n/7 + Cover, "in § 07, Security";
+  italic accents only on "range" and "three"; home §06/§07 headlines no longer copy the subpage H1s; hero proof line;
+  nav Changelog -> Security; /about/ (team monograms, #contact), /privacy/, /terms/ + footer links; hero paints at once;
+  pack rests on p.6 after the tour, cover/axis text larger, tick labels moved left under their rules; Sends dot muted
+  blue; CTA gap below the security band; /pricing/ sticky head backfill; one quote style (serif, curly, monogram);
+  Halyard hero shows p.6 sheet; mobile matched caption waits for the count; stronger chip fade
+- Deployed; LH mobile home 96/100/96, customers 100; judge #3 (last): 8/10; fixed its bugs (copy contradictions, pricing sticky + phone table, phone hint, story captions follow the panel, demo form, legal pages without CTA); redeployed; cover/shots/README redone. Not done: demo.mp4 not re-recorded.

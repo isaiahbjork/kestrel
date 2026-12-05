@@ -6,8 +6,10 @@ Kestrel is a revenue-forecasting product for CFOs ("Forecast revenue the way you
 marketing site, built the way a Webflow export is structured so it ports 1:1 into the Webflow Designer (see `WEBFLOW_PORT.md`).
 
 ## What's in it
-- **11 page types / 18 pages:** Home, Product, Pricing, Customers (CMS list) + 6 customer stories (CMS template), Changelog (CMS),
-  Field notes blog (CMS list) + 3 articles (CMS template), Book a demo (validated form), Sign in (SSO workspace screen), designed 404.
+- **14 page types / 22 pages:** Home, Product, Pricing, Security, Customers (CMS list: featured story with a page of its board
+  pack, a footnoted figures band, segment filter chips, a small chart per story) + 6 customer stories (CMS template), Changelog (CMS),
+  Field notes blog (CMS list) + 3 articles (CMS template), About (team as monograms), Privacy, Terms, Book a demo (validated form
+  that turns away free-mail addresses and names the plan or report you came for), Sign in (SSO workspace screen), designed 404.
 - **Hero:** a forecast workspace that flips through five scenarios on its own (Base, Hire 4 AEs in Q3, Lose top account,
   Price +6% at Q4 renewals, SMB churn +2 pts). Each beat types its prompt into the command bar, morphs the line and 90% range
   (monotone curves, so nothing overshoots), rolls the December number digit by digit, resizes the Jun → Dec bridge (ghost marks at
@@ -66,13 +68,11 @@ marketing site, built the way a Webflow export is structured so it ports 1:1 int
 ## Quality
 | Lighthouse (live, GitHub Pages, 2026-12-05, round 4) | Perf | A11y | Best practices | SEO |
 |---|---|---|---|---|
-| Home, mobile (Moto G / slow 4G) | 97–100 | 100 | 100 | 100 |
-| Home, desktop | 100 | 100 | 100 | 100 |
-| Pricing, mobile | 100 | 100 | 100 | 100 |
+| Home, mobile (Moto G / slow 4G) | 96–100 | 100 | 100 | 100 |
+| Customers, mobile | 100 | 100 | 100 | 100 |
 
-Final live build, three home-mobile runs: 100 (LCP 1.2 s, TBT 30 ms), 99 (LCP 1.7 s, TBT 110 ms), 97 (LCP 2.2 s, TBT 110 ms),
-CLS 0 in all, measured with the machine under heavy load (load average 22–28); one earlier run today under load 30–40 scored 85
-(a single 455 ms task). The LCP element is the H1.
+Final live build (round 4c), three home-mobile runs: 96 (LCP 1.7 s, TBT 220 ms), 100 (LCP 1.4 s, TBT 20 ms), 96 (LCP 2.3 s,
+TBT 60 ms), CLS 0–0.001, measured with several other builds running on the machine. The LCP element is the H1.
 JS: 51 KB gzip shared (GSAP + ScrollTrigger + Lenis) + 8 KB hero, the board pack 5 KB loaded on idle, Flip 9 KB loaded after first paint, and the below-the-fold chunk
 (story, quotes, register, feature scenes, security) 11 KB gzip loaded on idle. CSS is inlined. Fonts: 6 WOFF2 files (the display serif is one static 22 KB cut plus an italic, not preloaded), only the
 heading face preloaded, metric-matched fallbacks.

@@ -80,7 +80,7 @@ function initStory() {
     caps.forEach((c, j) => { const on = j === cap + 1; c.classList.toggle('is-on', on); if (j) c.setAttribute('aria-hidden', String(!on)); });
   }
   // a caption claims a result only once it is on screen: "1,198 matched" waits for the count, and so on
-  const PAYOFF = [CH[0][0] + 0.2, CH[1][0] + 1.5, CH[2][0] + 0.4, CH[3][0] + 0.3];
+  const PAYOFF = [CH[0][0] + 0.2, CH[1][0] + 2.3, CH[2][0] + 0.4, CH[3][0] + 0.3];
   const capAt = (t) => PAYOFF.filter((p) => t >= p).length - 1;
   const chapterAt = (t) => CH.findIndex(([a, b], i) => t < b || i === CH.length - 1) - (t < CH[0][0] ? 1 : 0);
 
@@ -254,7 +254,7 @@ function initStory() {
       marks.forEach(([time, fn]) => { const on = t >= time; const was = last >= time; if (on !== was || last < 0) fn(on); });
       every.forEach((fn) => fn(t));
       last = t;
-      setChapter(deskLock ?? capAt(t), deskLock ?? capAt(t));
+      setChapter(deskLock ?? capAt(t), capAt(t)); // the caption follows what the panel shows
       ticks.forEach((tk, j) => gsap.set($('i', tk), { scaleX: Math.min(1, Math.max(0, (t - CH[j][0]) / (CH[j][1] - CH[j][0]))) }));
     }
     sync(0);
@@ -280,11 +280,14 @@ function initStory() {
       let want = -2, play = null;
       const goTo = (k) => {
         if (k === want) return;
-        want = k; deskLock = k; setChapter(k, k);
+        want = k; deskLock = k;
         const end = k < 0 ? 0 : CH[k][1] - 0.02; // rest just inside the chapter, so its own tab stays lit
         const dist = Math.abs(end - tl.time());
+        // the tab lights at once; the caption follows the panel, so a headline never claims a state not yet drawn
+        const follow = () => setChapter(k, capAt(tl.time()));
+        follow();
         play?.kill();
-        play = tl.tweenTo(end, { duration: Math.min(2.4, Math.max(0.5, dist * 0.62)), ease: dist > 3 ? 'power2.inOut' : 'none' });
+        play = tl.tweenTo(end, { duration: Math.min(1.6, Math.max(0.45, dist * 0.42)), ease: dist > 3 ? 'power2.inOut' : 'none', onUpdate: follow, onComplete: () => setChapter(k, k) });
       };
       st = ScrollTrigger.create({
         trigger: pin, start: 'top top', end: '+=200%', pin: true,
