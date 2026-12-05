@@ -2,7 +2,7 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
-import { reduced } from './main.js';
+import { reduced, lenis } from './main.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -10,94 +10,300 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
 /* =====================================================================
-   3. PINNED STORY (signature): the dashboard builds itself in 4 steps
+   3. STORY (signature): follow one invoice. Four sources connect, the
+   Brightwater invoice, deal and bank line travel into one matched row,
+   matched rows become ARR bars, the forecast draws, and the chart becomes
+   page 6 of the board pack. One timeline: scrubbed by a pin on desktop,
+   played chapter by chapter on a timer (tap, swipe, hold) on smaller screens.
    ===================================================================== */
+const CH = [[0.6, 2.6], [2.6, 5.2], [5.2, 7.6], [7.6, 10]]; // chapter windows on the timeline
+const SC = { x0: 40, x1: 426, y0: 18, y1: 230, vmin: 3.4, vmax: 5.0 };
+const scX = (i) => SC.x0 + (i * (SC.x1 - SC.x0)) / 11;
+const scY = (v) => SC.y1 - ((v - SC.vmin) / (SC.vmax - SC.vmin)) * (SC.y1 - SC.y0);
+const ARR_ACT = [3.62, 3.71, 3.8, 3.86, 3.97, 4.08];
+const ARR_FC = [4.17, 4.27, 4.38, 4.49, 4.61, 4.74];
+const ARR_B = [0.035, 0.06, 0.092, 0.11, 0.13, 0.15];
+const line = (pts) => pts.map((p, i) => `${i ? 'L' : 'M'} ${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
+
+function drawStoryChart(svg) {
+  const M = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+  let h = '';
+  [3.6, 4.0, 4.4, 4.8].forEach((v) => { h += `<line class="sc-grid" x1="${SC.x0}" x2="${SC.x1}" y1="${scY(v)}" y2="${scY(v)}"/><text x="0" y="${scY(v) + 4}">$${v.toFixed(1)}M</text>`; });
+  M.forEach((m, i) => { h += `<text x="${scX(i)}" y="254" text-anchor="middle">${m}</text>`; });
+  h += `<line class="sc-today" x1="${scX(5)}" x2="${scX(5)}" y1="${SC.y0}" y2="${SC.y1}"/>`;
+  ARR_ACT.forEach((v, i) => { h += `<rect class="sc-bar" data-bar x="${scX(i) - 9}" y="${scY(v)}" width="18" height="${SC.y1 - scY(v)}" rx="2"/>`; });
+  const f = [ARR_ACT[5], ...ARR_FC], b = [0, ...ARR_B];
+  const hi = f.map((v, i) => [scX(i + 5), scY(v + b[i])]), lo = f.map((v, i) => [scX(i + 5), scY(v - b[i])]);
+  h += `<path class="sc-band" data-sc-band d="${line(hi)} ${line([...lo].reverse()).replace('M', 'L')} Z"/>`;
+  h += `<path class="sc-actual" data-sc-actual pathLength="1" d="${line(ARR_ACT.map((v, i) => [scX(i), scY(v)]))}"/>`;
+  h += `<path class="sc-fc" data-sc-fc pathLength="1" d="${line(f.map((v, i) => [scX(i + 5), scY(v)]))}"/>`;
+  h += `<text class="sc-empty" data-sc-empty x="${(SC.x0 + SC.x1) / 2}" y="${(SC.y0 + SC.y1) / 2}" text-anchor="middle">Waiting for matched revenue</text>`;
+  svg.innerHTML = h;
+}
+
 function initStory() {
   const section = $('[data-story]');
   if (!section) return;
   const pin = $('[data-story-pin]', section);
-  const steps = $$('.story_step', section);
-  const fill = $('[data-story-fill]', section);
-  const tiles = $$('[data-src]', section);
-  const rows = $$('[data-recon]', section);
-  const count = $('[data-recon-count]', section);
-  const line = $('[data-mc-line]', section);
-  const band = $('[data-mc-band]', section);
-  const pill = $('[data-mc-pill]', section);
-  const pack = $('[data-boardpack]', section);
+  const stage = $('[data-stage]', section);
+  const caps = $$('[data-cap]', section);
+  const ticks = $$('[data-tick]', section);
+  const segs = $$('[data-seg] b', section);
+  const sources = $$('[data-src]', stage);
+  const slots = Object.fromEntries($$('[data-slot]', stage).map((n) => [n.dataset.slot, n]));
+  const match = $('[data-match]', stage), stamp = $('[data-stamp]', stage);
+  const lgRows = $$('[data-lg]', stage), tray = $('[data-tray]', stage);
+  const matched = $('[data-matched]', stage), liveCount = $('[data-live-count]', stage);
+  const chartcard = $('[data-chartcard]', stage), chrome = $('[data-chrome]', stage), badge = $('[data-badge]', stage), capChip = $('[data-cap-chip]', stage);
+  const film = $$('[data-film-page]', stage), file = $('[data-file]', stage), after = $('[data-after]', stage);
+  const outLabel = $('[data-out-label]', stage), outMeta = $('[data-out-meta]', stage);
+  const guidesSvg = $('[data-guides]', stage);
+  const sc = $('[data-sc]', stage);
+  drawStoryChart(sc);
+  const bars = $$('[data-bar]', sc), act = $('[data-sc-actual]', sc), fc = $('[data-sc-fc]', sc), band = $('[data-sc-band]', sc), empty = $('[data-sc-empty]', sc);
 
-  // scale the fixed-size dashboard to its column
-  const browser = $('[data-browser]', section);
-  const scaleBox = $('[data-browser-scale]', section);
-  new ResizeObserver(([e]) => scaleBox.style.setProperty('--s', e.contentRect.width / scaleBox.offsetWidth)).observe(browser);
+  const STATUS = ['Not connected', 'Connecting…', 'Read-only · 09:38'];
+  let chapter = -1;
+  function setChapter(i) {
+    if (i === chapter) return;
+    chapter = i;
+    caps.forEach((c, j) => { const on = j === i + 1; c.classList.toggle('is-on', on); if (j) c.setAttribute('aria-hidden', String(!on)); });
+    ticks.forEach((t, j) => t.classList.toggle('is-on', j === i));
+  }
+  const chapterAt = (t) => CH.findIndex(([a, b], i) => t < b || i === CH.length - 1) - (t < CH[0][0] ? 1 : 0);
 
-  const setRows = (n) => rows.forEach((r, i) => {
-    const ok = i < n;
-    r.classList.toggle('is-ok', ok);
-    r.querySelector('.recon-status span').textContent = ok ? 'Match' : '—';
-  });
+  let tl = null, extras = [], st = null;
+  function build() {
+    extras.forEach((n) => n.remove()); extras = [];
+    tl?.kill(); st?.kill(); st = null;
+    gsap.set([chartcard, chrome, badge, capChip, file, after, ...film, tray, ...lgRows, stamp, ...bars, act, fc, band, empty], { clearProps: 'all' });
+    const CLS = ['is-hot', 'is-filled', 'is-done', 'is-live', 'is-pending', 'is-page'];
+    $$(CLS.map((c) => '.' + c).join(','), stage).forEach((n) => n.classList.remove(...CLS));
+    const S = stage.getBoundingClientRect();
+    const rel = (el) => { const r = el.getBoundingClientRect(); return { x: r.left - S.left, y: r.top - S.top, w: r.width, h: r.height }; };
+    const ns = 'http://www.w3.org/2000/svg';
+    guidesSvg.setAttribute('viewBox', `0 0 ${S.width} ${S.height}`);
+    guidesSvg.innerHTML = '';
+    const wide = getComputedStyle(stage).gridTemplateColumns.split(' ').length > 1;
 
-  let activeStep = -1;
-  const splits = new Map();
-  function setStep(i, animate = true) {
-    if (i === activeStep) return;
-    activeStep = i;
-    steps.forEach((s, j) => s.classList.toggle('is-active', j === i));
-    if (!animate || reduced) return;
-    const p = $('[data-split]', steps[i]);
-    splits.get(p)?.revert();
-    const split = SplitText.create(p, { type: 'lines', mask: 'lines' });
-    splits.set(p, split);
-    gsap.from(split.lines, { yPercent: 100, duration: 0.7, ease: 'power3.out', stagger: 0.07, onComplete: () => { split.revert(); splits.delete(p); } });
+    // class/text switches keyed to timeline time, so scrubbing backwards undoes them
+    const marks = [];
+    const at = (time, fn) => marks.push([time, fn]);
+
+    tl = gsap.timeline({ paused: true, defaults: { ease: 'power2.inOut' }, onUpdate: () => sync(tl.time()) });
+    tl.to({}, { duration: 10 }, 0); // fixed length
+
+    /* 01 Connect */
+    const every = []; // per-frame updaters, written only when their value changes
+    sources.forEach((src, i) => {
+      const t = CH[0][0] + 0.15 + i * 0.38;
+      const label = $('[data-status-text]', src);
+      let was = -1;
+      every.push((now) => {
+        const st8 = now < t ? 0 : now < t + 0.45 ? 1 : 2;
+        if (st8 === was) return; was = st8;
+        src.classList.toggle('is-pending', st8 === 1); src.classList.toggle('is-live', st8 === 2);
+        label.textContent = STATUS[st8];
+      });
+      const n = $('[data-count-to]', src), to = +n.dataset.countTo, o = { v: 0 };
+      n.textContent = '0';
+      tl.to(o, { v: to, duration: 0.9, ease: 'power2.out', onUpdate: () => (n.textContent = Math.round(o.v).toLocaleString('en-US')) }, t + 0.3);
+    });
+    let liveWas = -1;
+    every.push((now) => {
+      const k = sources.filter((_, i) => now >= CH[0][0] + 0.6 + i * 0.38).length;
+      if (k !== liveWas) { liveWas = k; liveCount.textContent = k; }
+    });
+
+    // guides: key row → its slot (desktop only; stacked layouts read top to bottom)
+    const hot = [];
+    if (wide) {
+      ['billing', 'crm', 'bank'].forEach((k, i) => {
+        const row = rel($(`[data-src="${k}"] [data-key-row]`, stage)), slot = rel(slots[k]);
+        const x1 = row.x + row.w + 6, y1 = row.y + row.h / 2, x2 = slot.x - 6, y2 = slot.y + slot.h / 2, mx = (x1 + x2) / 2;
+        const d = `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`;
+        const g = document.createElementNS(ns, 'path'); g.setAttribute('d', d); guidesSvg.appendChild(g);
+        const hp = document.createElementNS(ns, 'path'); hp.setAttribute('d', d); hp.setAttribute('class', 'is-hot'); hp.setAttribute('pathLength', '1'); guidesSvg.appendChild(hp);
+        gsap.set(g, { opacity: 0 }); gsap.set(hp, { strokeDasharray: 1, strokeDashoffset: 1 });
+        tl.to(g, { opacity: 1, duration: 0.5 }, CH[0][0] + 1.2 + i * 0.2);
+        hot.push(hp);
+      });
+    }
+
+    /* 02 Reconcile: three records travel into one matched row */
+    const keyRows = ['billing', 'crm', 'bank'].map((k) => $(`[data-src="${k}"] [data-key-row]`, stage));
+    at(CH[1][0] + 0.05, (on) => keyRows.forEach((r) => r.classList.toggle('is-hot', on)));
+    ['billing', 'crm', 'bank'].forEach((k, i) => {
+      const srcEl = wide ? keyRows[i] : $(`[data-src="${k}"]`, stage);
+      const from = rel(srcEl), to = rel(slots[k]);
+      const tr = document.createElement('div'); tr.className = 'traveler'; tr.setAttribute('aria-hidden', 'true');
+      tr.textContent = [...keyRows[i].children].map((c) => c.textContent).join('  ');
+      stage.appendChild(tr); extras.push(tr);
+      gsap.set(tr, { left: 0, top: 0, x: from.x, y: from.y, width: from.w, height: from.h, opacity: 0 });
+      const t = CH[1][0] + 0.25 + i * 0.16;
+      tl.set(tr, { opacity: 1 }, t);
+      tl.to(tr, { x: to.x, width: to.w, duration: 0.9, ease: 'power3.inOut' }, t);
+      tl.to(tr, { y: to.y, height: to.h, duration: 0.9, ease: 'power2.inOut' }, t);
+      if (hot[i]) tl.to(hot[i], { strokeDashoffset: 0, duration: 0.9, ease: 'power3.inOut' }, t);
+      tl.to(tr, { opacity: 0, duration: 0.2 }, t + 0.9);
+      at(t + 0.92, (on) => slots[k].classList.toggle('is-filled', on));
+    });
+    const tDone = CH[1][0] + 1.5;
+    at(tDone, (on) => match.classList.toggle('is-done', on));
+    tl.fromTo(stamp, { scale: 0 }, { scale: 1, duration: 0.3, ease: 'back.out(2.2)', immediateRender: false }, tDone);
+    if (hot.length) tl.to(hot, { opacity: 0.35, duration: 0.4 }, tDone + 0.3);
+    const m = { v: 0 };
+    tl.to(m, { v: 1198, duration: 1.1, ease: 'power1.in', onUpdate: () => (matched.textContent = Math.round(m.v).toLocaleString('en-US')) }, tDone);
+    tl.fromTo(lgRows, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.3, stagger: 0.08, ease: 'power2.out', immediateRender: false }, tDone + 0.1);
+    tl.fromTo(tray, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power2.out', immediateRender: false }, CH[1][1] - 0.35);
+
+    /* 03 Forecast: matched rows become the Jan–Jun bars, then the line, then the range */
+    const t3 = CH[2][0];
+    tl.to(empty, { opacity: 0, duration: 0.3 }, t3);
+    gsap.set(bars, { opacity: 0 });
+    const visRows = lgRows.filter((r) => r.offsetParent !== null);
+    // stacked layouts hide the ledger rows: the bars simply rise from the baseline
+    if (!visRows.length) bars.forEach((bar, i) => {
+      tl.fromTo(bar, { opacity: 1, scaleY: 0, transformOrigin: '50% 100%' }, { scaleY: 1, duration: 0.5, ease: 'power3.out', immediateRender: false }, t3 + 0.15 + i * 0.09);
+    });
+    else bars.forEach((bar, i) => {
+      const srcR = rel(visRows.length ? visRows[Math.min(i, visRows.length - 1)] : tray), dst = rel(bar);
+      const px = document.createElement('div'); px.className = 'proxy'; stage.appendChild(px); extras.push(px);
+      gsap.set(px, { left: 0, top: 0, x: srcR.x, y: srcR.y + srcR.h / 2 - 1, width: srcR.w, height: 2, opacity: 0 });
+      // a matched row narrows to a sliver, travels to its month, then rises into the bar
+      const t = t3 + 0.1 + i * 0.07;
+      tl.set(px, { opacity: 0.82 }, t);
+      tl.to(px, { x: dst.x, width: dst.w, duration: 0.5, ease: 'power3.inOut' }, t);
+      tl.to(px, { y: dst.y + dst.h - 2, duration: 0.5, ease: 'power2.inOut' }, t);
+      tl.to(px, { y: dst.y, height: dst.h, duration: 0.4, ease: 'power3.out' }, t + 0.5);
+      tl.set(px, { opacity: 0 }, t + 0.91);
+      tl.set(bar, { opacity: 1 }, t + 0.91);
+    });
+    tl.to(lgRows, { opacity: 0.4, duration: 0.4 }, t3 + 0.1);
+    tl.fromTo(act, { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.6, ease: 'power1.inOut', immediateRender: true }, t3 + 1.05);
+    tl.to(bars, { opacity: 0.16, duration: 0.4 }, t3 + 1.45);
+    tl.fromTo(fc, { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.7, ease: 'power1.inOut', immediateRender: true }, t3 + 1.5);
+    tl.fromTo(band, { opacity: 0 }, { opacity: 1, duration: 0.5, immediateRender: true }, t3 + 1.75);
+    tl.fromTo(badge, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.3, immediateRender: true }, t3 + 2.05);
+    // payroll's capacity row joins the model as a driver
+    const payRow = $('[data-src="payroll"] [data-key-row]', stage);
+    const pFrom = rel(wide ? payRow : $('[data-src="payroll"]', stage)), pTo = rel(capChip);
+    const pt = document.createElement('div'); pt.className = 'traveler'; pt.setAttribute('aria-hidden', 'true'); pt.textContent = capChip.textContent;
+    stage.appendChild(pt); extras.push(pt);
+    gsap.set(pt, { left: 0, top: 0, x: pFrom.x, y: pFrom.y, width: pFrom.w, height: pFrom.h, opacity: 0, borderRadius: 999 });
+    at(t3 + 0.9, (on) => payRow.classList.toggle('is-hot', on));
+    tl.set(pt, { opacity: 1 }, t3 + 1.0);
+    tl.to(pt, { x: pTo.x, width: pTo.w, duration: 0.9, ease: 'power3.inOut' }, t3 + 1.0);
+    tl.to(pt, { y: pTo.y, height: pTo.h, duration: 0.9, ease: 'power2.inOut' }, t3 + 1.0);
+    tl.set(pt, { opacity: 0 }, t3 + 1.92);
+    tl.fromTo(capChip, { opacity: 0 }, { opacity: 1, duration: 0.01, immediateRender: true }, t3 + 1.9);
+
+    /* 04 Share: the chart becomes page 6 of 14, then a shared file */
+    const t4 = CH[3][0];
+    at(t4 + 0.05, (on) => { outLabel.textContent = on ? 'Board pack · Q3 FY26' : 'ARR forecast · FY26'; outMeta.textContent = on ? '14 pages' : 'Halyard'; chartcard.classList.toggle('is-page', on); });
+    tl.fromTo(chrome, { height: 0, opacity: 0, marginBottom: 0 }, { height: 26, opacity: 1, marginBottom: 6, duration: 0.45, immediateRender: true }, t4 + 0.1);
+    tl.to([badge, capChip], { opacity: 0, duration: 0.25 }, t4 + 0.1);
+    const k4 = wide ? 0.8 : 0.52, H4 = chartcard.offsetHeight + 32; // chrome adds 26 + 6
+    tl.to(chartcard, { scale: k4, boxShadow: '0 30px 60px -36px rgba(15,17,19,.55)', duration: 0.7, ease: 'power3.inOut' }, t4 + 0.2);
+    if (wide) tl.to(after, { y: -H4 * (1 - k4) + 4, duration: 0.7, ease: 'power3.inOut' }, t4 + 0.2);
+    if (film.length && getComputedStyle(film[0].parentElement).display !== 'none') {
+      tl.fromTo(film, { opacity: 0, y: 10, rotationX: -70 }, { opacity: 1, y: 0, rotationX: 0, duration: 0.35, stagger: 0.05, ease: 'power2.out', immediateRender: true, transformPerspective: 300 }, t4 + 0.5);
+    }
+    tl.fromTo(file, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out', immediateRender: true }, t4 + 1.4);
+
+    marks.sort((x, y) => x[0] - y[0]);
+    let last = -1;
+    function sync(t) {
+      marks.forEach(([time, fn]) => { const on = t >= time; const was = last >= time; if (on !== was || last < 0) fn(on); });
+      every.forEach((fn) => fn(t));
+      last = t;
+      setChapter(chapterAt(t));
+      ticks.forEach((tk, j) => gsap.set($('i', tk), { scaleX: Math.min(1, Math.max(0, (t - CH[j][0]) / (CH[j][1] - CH[j][0]))) }));
+    }
+    sync(0);
+    return wide;
   }
 
-  // Reduced motion: no pin, no scrub. Show the finished dashboard and every step.
+  // Reduced motion: no pin, no timer: the finished story, every step shown at once.
   if (reduced) {
-    setRows(rows.length); count.textContent = '1,204';
-    steps.forEach((s) => s.classList.add('is-active'));
-    gsap.set(fill, { scaleY: 1 });
+    build(); tl.progress(1);
+    caps.forEach((c, i) => c.classList.toggle('is-on', i === 0));
     return;
   }
 
-  // initial (pre-build) state
-  // Tiles drop straight into their grid slots (no scatter), so the row is always aligned
-  gsap.set(tiles, { opacity: 0, y: 10 });
-  setRows(0);
-  gsap.set(line, { strokeDasharray: 1, strokeDashoffset: 1 });
-  gsap.set([band, pill], { opacity: 0 });
-  gsap.set(pack, { opacity: 0, x: 80, y: 60, rotation: 6 });
+  const desktop = window.matchMedia('(min-width: 1100px)');
+  let player = null;
+  function setup() {
+    player?.stop(); player = null;
+    if (desktop.matches) {
+      build();
+      st = ScrollTrigger.create({
+        trigger: pin, start: 'top top', end: '+=200%', pin: true, scrub: 0.5, animation: tl,
+      });
+      ticks.forEach((tk, j) => (tk.onclick = () => {
+        const y = st.start + ((CH[j][1] - 0.02) / 10) * (st.end - st.start);
+        lenis ? lenis.scrollTo(y, { duration: 1.1 }) : window.scrollTo({ top: y, behavior: 'smooth' });
+      }));
+    } else {
+      build();
+      player = storyPlayer();
+    }
+  }
 
-  const counter = { n: 0, rows: 0 };
-  const tl = gsap.timeline({ defaults: { ease: 'power2.out' } });
-  // 01 Connect
-  tl.to(tiles, { opacity: 1, y: 0, duration: 0.6, stagger: 0.1, ease: 'power3.out' }, 0.1);
-  tl.call(() => tiles.forEach((t) => t.classList.add('is-live')), null, 0.95);
-  // 02 Reconcile
-  tl.to(counter, {
-    n: 1204, rows: rows.length, duration: 0.85, ease: 'none',
-    onUpdate: () => { count.textContent = Math.round(counter.n).toLocaleString('en-US'); setRows(Math.floor(counter.rows + 0.001)); },
-  }, 1.1);
-  // 03 Forecast
-  tl.to(line, { strokeDashoffset: 0, duration: 0.7, ease: 'power1.inOut' }, 2.1);
-  tl.to(band, { opacity: 1, duration: 0.35 }, 2.5);
-  tl.to(pill, { opacity: 1, duration: 0.25 }, 2.7);
-  // 04 Share
-  tl.to(pack, { opacity: 1, x: 0, y: 0, rotation: -2, duration: 0.7, ease: 'power3.out' }, 3.1);
-  tl.to({}, { duration: 0.2 }); // hold the finished frame
+  // Smaller screens: a story card that plays chapter by chapter once 60% of it is in view.
+  // Tap the right third for the next chapter, the left third for the previous one; swipe works too; hold to pause.
+  function storyPlayer() {
+    let i = 0, loops = 0, run = null, inView = false, held = false, done = false;
+    const segFill = (k, v) => segs[k] && gsap.set(segs[k], { scaleX: v });
+    const replay = document.createElement('button');
+    replay.type = 'button'; replay.className = 'stage_replay'; replay.textContent = 'Replay';
+    replay.hidden = true; stage.after(replay); extras.push(replay);
+    function play(k) {
+      run?.kill(); i = k; done = false; replay.hidden = true;
+      segs.forEach((_, j) => segFill(j, j < k ? 1 : 0));
+      tl.time(CH[k][0]);
+      run = gsap.timeline({ paused: !inView || held, onComplete: next });
+      run.add(tl.tweenFromTo(CH[k][0], CH[k][1], { duration: (CH[k][1] - CH[k][0]) * 0.95, ease: 'none' }), 0);
+      run.fromTo(segs[k], { scaleX: 0 }, { scaleX: 1, duration: 4.2, ease: 'none' }, 0);
+    }
+    function next() {
+      if (i === CH.length - 1) {
+        loops++;
+        if (loops >= 2) { done = true; run = null; replay.hidden = false; return; }
+        play(0); return;
+      }
+      play(i + 1);
+    }
+    const sync = () => run && (inView && !held ? run.resume() : run.pause());
+    const io = new IntersectionObserver(([e]) => { inView = e.intersectionRatio >= 0.6; sync(); }, { threshold: [0, 0.6] });
+    io.observe(stage);
+    replay.addEventListener('click', (e) => { e.stopPropagation(); loops = 0; play(0); sync(); });
+    let down = null;
+    const onDown = (e) => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; down.hold = setTimeout(() => { held = true; sync(); }, 280); };
+    const onUp = (e) => {
+      if (!down) return; clearTimeout(down.hold);
+      const dx = e.clientX - down.x, dy = e.clientY - down.y, wasHeld = held;
+      held = false; down = null;
+      if (wasHeld) { sync(); return; }
+      if (Math.abs(dy) > 24 && Math.abs(dy) > Math.abs(dx)) { sync(); return; } // a scroll, not a tap
+      const r = stage.getBoundingClientRect();
+      const dir = Math.abs(dx) > 40 ? (dx < 0 ? 1 : -1) : e.clientX < r.left + r.width / 3 ? -1 : e.clientX > r.right - r.width / 3 ? 1 : 0;
+      if (!dir) { sync(); return; }
+      loops = 0;
+      play(Math.min(CH.length - 1, Math.max(0, i + dir))); sync();
+    };
+    stage.addEventListener('pointerdown', onDown);
+    stage.addEventListener('pointerup', onUp);
+    stage.addEventListener('pointercancel', () => { if (down) clearTimeout(down.hold); down = null; held = false; sync(); });
+    play(0);
+    return { stop: () => { run?.kill(); io.disconnect(); stage.removeEventListener('pointerdown', onDown); stage.removeEventListener('pointerup', onUp); } };
+  }
 
-  ScrollTrigger.create({
-    trigger: pin,
-    start: 'top top',
-    end: '+=300%',
-    pin: true,
-    scrub: 0.6,
-    animation: tl,
-    onUpdate: (self) => {
-      gsap.set(fill, { scaleY: self.progress });
-      setStep(Math.min(3, Math.floor(self.progress * 4)));
-    },
-  });
-  setStep(0, false);
+  setup();
+  let lastW = innerWidth;
+  const rebuild = () => { if (innerWidth === lastW) return; lastW = innerWidth; setup(); ScrollTrigger.refresh(); };
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(rebuild, 250); });
+  document.fonts?.ready.then(() => { if (!desktop.matches || !st || st.progress === 0) { lastW = -1; rebuild(); } });
 }
 
 /* =====================================================================

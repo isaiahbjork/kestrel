@@ -42,15 +42,31 @@ window.addEventListener('scroll', setPill, { passive: true });
 
 const toggle = document.querySelector('[data-nav-toggle]');
 const menu = document.getElementById('nav-menu');
+// While the menu is open the page behind it stays put: Lenis stops, the root stops overflowing, and wheel and
+// touch moves outside the menu are swallowed (iOS ignores overflow alone). scrollY never changes, so the pinned
+// story and the pill nav don't jump, and the reader is exactly where they were when it closes.
+const blockOutside = (e) => { if (!e.target.closest('#nav-menu')) e.preventDefault(); };
+function lockPage(on) {
+  document.documentElement.classList.toggle('is-locked', on);
+  if (on) { lenis?.stop(); addEventListener('wheel', blockOutside, { passive: false }); addEventListener('touchmove', blockOutside, { passive: false }); }
+  else { removeEventListener('wheel', blockOutside); removeEventListener('touchmove', blockOutside); lenis?.start(); }
+}
 if (toggle && menu) {
-  const close = () => { toggle.setAttribute('aria-expanded', 'false'); toggle.setAttribute('aria-label', 'Open menu'); menu.classList.remove('is-open'); };
+  menu.setAttribute('data-lenis-prevent', '');
+  const close = () => {
+    if (toggle.getAttribute('aria-expanded') !== 'true') return;
+    toggle.setAttribute('aria-expanded', 'false'); toggle.setAttribute('aria-label', 'Open menu'); menu.classList.remove('is-open');
+    lockPage(false);
+  };
   toggle.addEventListener('click', () => {
     const open = toggle.getAttribute('aria-expanded') !== 'true';
     toggle.setAttribute('aria-expanded', String(open));
     toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
     menu.classList.toggle('is-open', open);
-    if (open) menu.querySelector('a')?.focus();
+    lockPage(open);
+    if (open) menu.querySelector('a')?.focus({ preventScroll: true });
   });
+  window.matchMedia('(min-width: 861px)').addEventListener('change', (e) => e.matches && close());
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('is-open')) { close(); toggle.focus(); } });
   document.addEventListener('click', (e) => { if (!e.target.closest('[data-navbar]')) close(); });
 }

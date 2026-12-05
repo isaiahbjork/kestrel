@@ -10,20 +10,54 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
 /* =====================================================================
-   1. HERO: interactive forecast chart with scenario morph
+   1. HERO: a forecast workspace that flips through five scenarios.
+   Each beat types the prompt, morphs the line and band, rolls the
+   December number, resizes the Jun→Dec bridge and filters the accounts
+   behind the number (GSAP Flip). Autoplays two loops, then rests.
    ===================================================================== */
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 const ACTUAL = [3.62, 3.71, 3.8, 3.86, 3.97, 4.08];
 const PLAN = 4.7;
+// f: Jul–Dec forecast ($M), b: half-width of the 90% range, d: Jun→Dec bridge ($M), acc: accounts view
 const SCENARIOS = {
-  base: { label: 'Base', f: [4.17, 4.27, 4.38, 4.49, 4.61, 4.74], b: [0.035, 0.06, 0.092, 0.11, 0.13, 0.15] },
-  hire: { label: 'Hire 4 AEs', f: [4.16, 4.28, 4.44, 4.62, 4.8, 4.99], b: [0.04, 0.07, 0.11, 0.14, 0.17, 0.2] },
-  lose: { label: 'Lose top account', f: [4.17, 4.27, 4.03, 4.11, 4.21, 4.33], b: [0.035, 0.06, 0.1, 0.12, 0.14, 0.16] },
+  base: {
+    label: 'Base case', prompt: 'base case, FY26',
+    f: [4.17, 4.27, 4.38, 4.49, 4.61, 4.74], b: [0.035, 0.06, 0.092, 0.11, 0.13, 0.15],
+    d: { new: 0.42, exp: 0.34, churn: -0.1, price: 0 },
+    acc: { title: 'Largest movers', count: '6 of 412', rows: [['brightwater', 'Renews Sep'], ['kittering', '+$40k', 'up'], ['fenwick', '+$22k', 'up'], ['lowmoor', '+$18k', 'up'], ['moss', '+$9k', 'up'], ['sable', '−$30k', 'down']] },
+  },
+  hire: {
+    label: 'Hire 4 AEs in Q3', prompt: 'hire 4 AEs in Q3',
+    f: [4.16, 4.28, 4.44, 4.62, 4.8, 4.99], b: [0.04, 0.07, 0.11, 0.14, 0.17, 0.2],
+    d: { new: 0.65, exp: 0.36, churn: -0.1, price: 0 },
+    acc: { title: 'AE ramp, new logos', count: '+4 quotas', rows: [['ae1', '+$58k', 'up', 'new'], ['ae2', '+$58k', 'up', 'new'], ['ae3', '+$57k', 'up', 'new'], ['ae4', '+$57k', 'up', 'new'], ['kittering', '+$40k', 'up', 'dim'], ['fenwick', '+$22k', 'up', 'dim']] },
+  },
+  lose: {
+    label: 'Lose top account', prompt: 'lose our largest account',
+    f: [4.17, 4.23, 4.03, 4.11, 4.21, 4.33], b: [0.035, 0.06, 0.1, 0.12, 0.14, 0.16],
+    d: { new: 0.42, exp: 0.3, churn: -0.47, price: 0 },
+    acc: { title: 'Lost at Sep renewal', count: '1 of 412', rows: [['brightwater', '−$384k', 'down', 'strike'], ['kittering', '+$40k', 'up', 'dim'], ['fenwick', '+$22k', 'up', 'dim'], ['lowmoor', '+$18k', 'up', 'dim'], ['moss', '+$9k', 'up', 'dim'], ['sable', '−$30k', 'down', 'dim']] },
+  },
+  price: {
+    label: 'Price +6% at Q4 renewals', prompt: 'raise prices 6% at Q4 renewals',
+    f: [4.17, 4.27, 4.38, 4.53, 4.69, 4.86], b: [0.035, 0.06, 0.092, 0.12, 0.15, 0.18],
+    d: { new: 0.42, exp: 0.34, churn: -0.13, price: 0.15 },
+    acc: { title: 'Q4 renewals at +6%', count: '38 renewals', rows: [['kittering', '+$12k', 'up'], ['fenwick', '+$8k', 'up'], ['lowmoor', '+$5k', 'up'], ['moss', '+$3k', 'up'], ['pellam', '−$14k', 'down'], ['tidewell', 'At risk', 'down']] },
+  },
+  smb: {
+    label: 'SMB churn +2 pts', prompt: 'smb churn up 2 points',
+    f: [4.16, 4.24, 4.33, 4.42, 4.51, 4.61], b: [0.04, 0.07, 0.1, 0.12, 0.14, 0.16],
+    d: { new: 0.42, exp: 0.34, churn: -0.23, price: 0 },
+    acc: { title: 'SMB, first to churn', count: '4 of 233', rows: [['sable', '−$30k', 'down'], ['tidewell', '−$22k', 'down'], ['orla', '−$18k', 'down'], ['pellam', '−$14k', 'down'], ['brightwater', 'Renews Sep', '', 'dim'], ['kittering', '+$40k', 'up', 'dim']] },
+  },
 };
+const ORDER = ['base', 'hire', 'lose', 'price', 'smb'];
+const BEAT = 4; // seconds per scenario
 const X0 = 44, X1 = 618, Y_TOP = 24, Y_BOT = 244, V_MIN = 3.6, V_MAX = 5.2;
 const xAt = (i) => X0 + (i * (X1 - X0)) / 11;
 const yAt = (v) => Y_BOT - ((v - V_MIN) / (V_MAX - V_MIN)) * (Y_BOT - Y_TOP);
 const fmt = (v) => `$${v.toFixed(2)}M`;
+const money = (v) => `${v > 0 ? '+' : v < 0 ? '−' : ''}$${Math.abs(v).toFixed(2)}M`;
 
 // Smooth path through points (Catmull-Rom → cubic Bézier, gentle tension)
 function smooth(pts, t = 0.18) {
@@ -37,95 +71,162 @@ function smooth(pts, t = 0.18) {
   return d;
 }
 
-function initChart() {
-  const root = $('[data-fc]');
-  if (!root) return;
+// Rolling digits: each digit is a 0–9 column that slides; tabular figures keep every width fixed
+function roller(el) {
+  const cols = [];
+  const build = (text) => {
+    el.textContent = '';
+    for (const ch of text) {
+      if (/\d/.test(ch)) {
+        const w = document.createElement('span'); w.className = 'rl'; w.setAttribute('aria-hidden', 'true');
+        const col = document.createElement('span'); col.className = 'rl_col';
+        for (let n = 0; n < 10; n++) { const d = document.createElement('span'); d.textContent = n; col.appendChild(d); }
+        gsap.set(col, { yPercent: -ch * 10 });
+        w.appendChild(col); el.appendChild(w); cols.push(col);
+      } else { const c = document.createElement('span'); c.textContent = ch; c.setAttribute('aria-hidden', 'true'); el.appendChild(c); }
+    }
+  };
+  build(el.textContent.trim());
+  return (text, animate) => {
+    el.setAttribute('aria-label', text);
+    const digits = [...text].filter((c) => /\d/.test(c)).map(Number);
+    digits.forEach((d, i) => {
+      if (!cols[i]) return;
+      if (animate) gsap.to(cols[i], { yPercent: -d * 10, y: 0, duration: 0.75, ease: 'power3.inOut', delay: i * 0.05, overwrite: true });
+      else gsap.set(cols[i], { yPercent: -d * 10 });
+    });
+  };
+}
+
+async function initHero() {
+  const panel = $('[data-hero]');
+  if (!panel) return;
+  const root = $('[data-fc]', panel);
   const svg = $('[data-fc-svg]', root);
   const el = {
     band: $('[data-fc-band]', svg), hi: $('[data-fc-band-hi]', svg), lo: $('[data-fc-band-lo]', svg),
     actual: $('[data-fc-actual]', svg), fc: $('[data-fc-forecast]', svg), plan: $('[data-fc-plan]', svg), planLabel: $('[data-fc-plan-label]', svg),
-    today: $('[data-fc-today]', svg), todayLabel: $('[data-fc-today-label]', svg), cross: $('[data-fc-cross]', svg), hit: $('[data-fc-hit]', svg),
-    tip: $('[data-fc-tip]', root), value: $('[data-fc-value]'), delta: $('[data-fc-delta]'), q3: $('[data-fc-q3]'), live: $('[data-fc-live]'), title: $('#fc-title'),
+    today: $('[data-fc-today]', svg), todayLabel: $('[data-fc-today-label]', svg), cross: $('[data-fc-cross]', svg),
+    tip: $('[data-fc-tip]', root), value: $('[data-fc-value]', panel), delta: $('[data-fc-delta]', panel), q3: $('[data-fc-q3]', panel),
+    live: $('[data-fc-live]', panel), title: $('#fc-title'),
   };
+  const tabs = $$('.scn', panel);
+  const cmd = $('[data-hp-cmd]', panel), cmdKey = $('.hp_cmd-key', panel);
+  const playBtn = $('[data-hp-play]', panel), playLabel = $('[data-hp-play-label]', panel);
+  const idxOut = $('[data-hp-index]', panel);
+  const drivers = Object.fromEntries($$('[data-drv]', panel).map((n) => [n.dataset.drv, n]));
+  const bridgeEnd = $('[data-bridge-end]', panel);
+  const acctList = $('[data-accts]', panel), acctTitle = $('[data-acct-title]', panel), acctCount = $('[data-acct-count]', panel);
+  const accts = Object.fromEntries($$('[data-acct]', panel).map((n) => [n.dataset.acct, n]));
+  const phone = window.matchMedia('(max-width: 767px)');
   const ns = 'http://www.w3.org/2000/svg';
+
   const months = $('[data-fc-months]', svg);
+  months.textContent = '';
   MONTHS.forEach((m, i) => {
     const t = document.createElementNS(ns, 'text');
     t.setAttribute('x', xAt(i)); t.setAttribute('y', 270); t.setAttribute('text-anchor', 'middle'); t.textContent = m;
     months.appendChild(t);
   });
-
-  // static layers
   el.actual.setAttribute('d', smooth(ACTUAL.map((v, i) => [xAt(i), yAt(v)])));
   el.plan.setAttribute('d', `M ${X0} ${yAt(PLAN)} H ${X1}`);
-  el.planLabel.setAttribute('y', yAt(PLAN) - 8);
-  el.today.setAttribute('x1', xAt(5)); el.today.setAttribute('x2', xAt(5));
-  el.todayLabel.setAttribute('x', xAt(5) - 20);
+  el.planLabel.setAttribute('y', yAt(PLAN) + 16);
 
-  // animated state: f0..f5, b0..b5
+  // animated chart state: f0..f5, b0..b5
   const state = {};
   const load = (key) => { SCENARIOS[key].f.forEach((v, i) => (state[`f${i}`] = v)); SCENARIOS[key].b.forEach((v, i) => (state[`b${i}`] = v)); };
   load('base');
-  const series = () => [ACTUAL[5], ...[0, 1, 2, 3, 4, 5].map((i) => state[`f${i}`])];
-  const bands = () => [0, ...[0, 1, 2, 3, 4, 5].map((i) => state[`b${i}`])];
-
+  let active = null;
   function render() {
-    const f = series(), b = bands();
-    const mid = f.map((v, i) => [xAt(i + 5), yAt(v)]);
-    const hi = f.map((v, i) => [xAt(i + 5), yAt(v + b[i])]);
+    const f = [ACTUAL[5], ...[0, 1, 2, 3, 4, 5].map((i) => state[`f${i}`])];
+    const b = [0, ...[0, 1, 2, 3, 4, 5].map((i) => state[`b${i}`])];
+    const hiD = smooth(f.map((v, i) => [xAt(i + 5), yAt(v + b[i])]));
     const lo = f.map((v, i) => [xAt(i + 5), yAt(v - b[i])]);
-    el.fc.setAttribute('d', smooth(mid));
-    const hiD = smooth(hi), loRev = smooth([...lo].reverse());
+    el.fc.setAttribute('d', smooth(f.map((v, i) => [xAt(i + 5), yAt(v)])));
     el.hi.setAttribute('d', hiD); el.lo.setAttribute('d', smooth(lo));
-    el.band.setAttribute('d', `${hiD} L ${loRev.slice(2)} Z`);
+    el.band.setAttribute('d', `${hiD} L ${smooth([...lo].reverse()).slice(2)} Z`);
     if (active != null) placeCross(active, false);
   }
 
-  // value readout
+  const roll = roller(el.value);
   let current = 'base';
-  const readout = { v: SCENARIOS.base.f[5] };
+
+  function setDrivers(key, animate) {
+    const d = SCENARIOS[key].d, base = SCENARIOS.base.d;
+    Object.entries(drivers).forEach(([k, row]) => {
+      const v = d[k], diff = +(v - base[k]).toFixed(2);
+      const bar = $('.drv_bar i', row);
+      bar.classList.toggle('is-down', v < 0);
+      const w = `${Math.min(100, (Math.abs(v) / 0.7) * 100)}%`;
+      if (animate) gsap.to(bar, { width: w, duration: 0.7, ease: 'power3.inOut', overwrite: true }); else bar.style.width = w;
+      const val = $('.drv_val', row);
+      val.textContent = money(v);
+      val.className = `drv_val${diff > 0 ? ' is-up' : diff < 0 ? ' is-down' : ''}`;
+      row.classList.toggle('is-moved', !!diff);
+      row.title = diff ? `${money(diff)} against the base case` : '';
+    });
+    bridgeEnd.textContent = fmt(SCENARIOS[key].f[5]);
+  }
+
+  const FlipP = reduced ? null : import('gsap/Flip').then(({ Flip }) => { gsap.registerPlugin(Flip); return Flip; });
+  async function setAccounts(key, animate) {
+    const view = SCENARIOS[key].acc;
+    const rows = phone.matches ? view.rows.slice(0, 3) : view.rows;
+    const Flip = animate && FlipP ? await FlipP : null;
+    const all = Object.values(accts);
+    const flipState = Flip ? Flip.getState(all, { props: 'opacity' }) : null;
+    const shown = new Set(rows.map((r) => r[0]));
+    all.forEach((n) => { n.hidden = !shown.has(n.dataset.acct); n.className = 'acct'; });
+    rows.forEach(([id, eff, tone = '', mod = '']) => {
+      const n = accts[id];
+      acctList.appendChild(n); // DOM order = view order
+      const e = $('[data-eff]', n); e.textContent = eff; e.className = `acct_eff${tone ? ` is-${tone}` : ''}`;
+      if (mod) n.classList.add(`is-${mod}`);
+    });
+    acctTitle.textContent = view.title; acctCount.textContent = view.count;
+    if (Flip) {
+      Flip.from(flipState, {
+        duration: 0.65, ease: 'power3.inOut', stagger: 0.03, absolute: true, nested: false,
+        onEnter: (els) => gsap.fromTo(els, { opacity: 0, y: 10 }, { opacity: (i, t) => (t.classList.contains('is-dim') ? 0.32 : 1), y: 0, duration: 0.45, delay: 0.2, stagger: 0.04, clearProps: 'opacity,transform' }),
+        onLeave: (els) => gsap.to(els, { opacity: 0, duration: 0.25 }),
+      });
+    }
+  }
+
   function setReadout(key, animate) {
-    const target = SCENARIOS[key].f[5];
+    const s = SCENARIOS[key], target = s.f[5];
     const pct = ((target - PLAN) / PLAN) * 100;
     el.delta.textContent = `${pct >= 0 ? '+' : '−'}${Math.abs(pct).toFixed(1)}% vs plan`;
     el.delta.classList.toggle('is-up', pct >= 0); el.delta.classList.toggle('is-down', pct < 0);
-    el.q3.textContent = `±${((SCENARIOS[key].b[2] / SCENARIOS[key].f[2]) * 100).toFixed(1)}%`;
-    if (animate) gsap.to(readout, { v: target, duration: 0.9, ease: 'power3.out', onUpdate: () => (el.value.textContent = fmt(readout.v)) });
-    else { readout.v = target; el.value.textContent = fmt(target); }
+    el.q3.textContent = `±${((s.b[2] / s.f[2]) * 100).toFixed(1)}%`;
+    roll(fmt(target), animate);
   }
 
-  // scenario buttons + sliding thumb
-  const group = $('[data-scenario]');
-  const buttons = $$('.scenario_button', group);
-  const thumb = $('.scenario_thumb', group);
-  const moveThumb = () => {
-    const btn = buttons.find((b) => b.getAttribute('aria-pressed') === 'true');
-    thumb.style.width = `${btn.offsetWidth}px`;
-    thumb.style.transform = `translateX(${btn.offsetLeft - 3}px)`;
-  };
-  moveThumb();
-  window.addEventListener('resize', moveThumb);
-  document.fonts?.ready.then(moveThumb);
-
-  function setScenario(key) {
+  function select(key, { animate = !reduced, focus = false } = {}) {
+    const i = ORDER.indexOf(key);
+    tabs.forEach((t, j) => { const on = j === i; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
+    if (focus) tabs[i].focus();
+    idxOut.textContent = i + 1;
+    root.setAttribute('aria-labelledby', tabs[i].id);
+    // keep the active chip in view inside its own row (phones), never moving the page
+    const row = tabs[i].parentElement;
+    if (row.scrollWidth > row.clientWidth) row.scrollTo({ left: tabs[i].offsetLeft - 14, behavior: animate ? 'smooth' : 'auto' });
     if (key === current) return;
     current = key;
-    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.key === key)));
-    moveThumb();
     const target = {};
-    SCENARIOS[key].f.forEach((v, i) => (target[`f${i}`] = v));
-    SCENARIOS[key].b.forEach((v, i) => (target[`b${i}`] = v));
-    if (reduced) { Object.assign(state, target); render(); }
-    else gsap.to(state, { ...target, duration: 0.9, ease: 'power3.inOut', onUpdate: render });
-    setReadout(key, !reduced);
+    SCENARIOS[key].f.forEach((v, k) => (target[`f${k}`] = v));
+    SCENARIOS[key].b.forEach((v, k) => (target[`b${k}`] = v));
+    if (animate) gsap.to(state, { ...target, duration: 0.9, ease: 'power3.inOut', onUpdate: render, overwrite: true });
+    else { Object.assign(state, target); render(); }
+    setReadout(key, animate);
+    setDrivers(key, animate);
+    setAccounts(key, animate);
     const s = SCENARIOS[key];
     el.title.textContent = `FY26 ARR forecast, ${s.label.toLowerCase()} scenario`;
-    el.live.textContent = `${s.label} scenario: December exit ARR ${fmt(s.f[5])}, ${el.delta.textContent}. Q3 range ${el.q3.textContent}.`;
+    el.live.textContent = `${s.label}: December exit ARR ${fmt(s.f[5])}, ${el.delta.textContent}. ${acctTitle.textContent}.`;
   }
-  buttons.forEach((b) => b.addEventListener('click', () => setScenario(b.dataset.key)));
 
-  // crosshair + tooltip
-  let active = null;
+  /* ---- crosshair + tooltip ---- */
   const circle = $('circle', el.cross), vline = $('line', el.cross);
   function placeCross(i, announce) {
     active = i;
@@ -145,51 +246,151 @@ function initChart() {
     el.tip.innerHTML = html;
     const sr = svg.getBoundingClientRect(), rr = root.getBoundingClientRect();
     const scale = sr.width / 640;
-    const left = sr.left - rr.left + x * scale;
-    const top = sr.top - rr.top + y * scale;
-    const tipW = el.tip.offsetWidth;
-    const cw = root.offsetWidth;
+    const left = sr.left - rr.left + x * scale, top = sr.top - rr.top + y * scale;
+    const tipW = el.tip.offsetWidth, cw = root.offsetWidth;
     const clamped = Math.min(Math.max(left, tipW / 2 + 4), cw - tipW / 2 - 4);
     el.tip.style.transform = `translate(${clamped - tipW / 2}px, ${Math.max(0, top - el.tip.offsetHeight - 16)}px)`;
     el.tip.classList.add('is-on');
     if (announce) el.live.textContent = el.tip.textContent.replace(/·/g, ',');
   }
   function hideCross() { active = null; el.cross.classList.remove('is-on'); el.tip.classList.remove('is-on'); }
-  const indexFromEvent = (e) => {
-    const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+  const indexFromX = (cx, cy) => {
+    const pt = new DOMPoint(cx, cy).matrixTransform(svg.getScreenCTM().inverse());
     return Math.min(11, Math.max(0, Math.round(((pt.x - X0) / (X1 - X0)) * 11)));
   };
-  svg.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' || e.buttons) placeCross(indexFromEvent(e)); });
-  svg.addEventListener('pointerdown', (e) => placeCross(indexFromEvent(e)));
+
+  /* ---- autoplay ---- */
+  let auto = !reduced, beatTl = null, beatIdx = 0, beats = 0, hovering = false, inView = false, resumeT = 0, taught = false;
+  const MAX_BEATS = ORDER.length * 2;
+  const prog = (key) => $('.scn_prog i', tabs[ORDER.indexOf(key)]);
+  function setPlayUi(mode) { // 'playing' | 'paused' | 'replay'
+    playBtn.classList.toggle('is-paused', mode !== 'playing');
+    playLabel.textContent = mode === 'playing' ? 'Pause tour' : mode === 'replay' ? 'Replay tour' : 'Play tour';
+    playBtn.setAttribute('aria-label', mode === 'playing' ? 'Pause the scenario tour' : mode === 'replay' ? 'Replay the scenario tour' : 'Play the scenario tour');
+    panel.classList.toggle('is-manual', mode !== 'playing');
+  }
+  const typeInto = (text) => {
+    const o = { n: 0 };
+    return gsap.to(o, { n: text.length, duration: text.length * 0.024, ease: 'none', onUpdate: () => { if (document.activeElement !== cmd) cmd.value = text.slice(0, Math.round(o.n)); } });
+  };
+  const flashKey = () => { cmdKey.classList.add('is-hit'); setTimeout(() => cmdKey.classList.remove('is-hit'), 180); };
+  function runBeat() {
+    beatTl?.kill();
+    if (beats >= MAX_BEATS) { // rest on Base after two loops
+      auto = false; select('base'); cmd.value = ''; setPlayUi('replay'); tabs.forEach((t) => gsap.set($('.scn_prog i', t), { scaleX: 0 }));
+      return;
+    }
+    const key = ORDER[beatIdx % ORDER.length];
+    tabs.forEach((t) => gsap.set($('.scn_prog i', t), { scaleX: 0 }));
+    const tl = gsap.timeline({ paused: !(inView && !hovering), onComplete: () => { beats++; beatIdx++; runBeat(); } });
+    tl.to(prog(key), { scaleX: 1, duration: BEAT, ease: 'none' }, 0);
+    if (key !== current || beats > 0) {
+      tl.call(() => { cmd.value = ''; }, null, 0);
+      tl.add(typeInto(SCENARIOS[key].prompt), 0.05);
+      tl.call(flashKey, null, 0.05 + SCENARIOS[key].prompt.length * 0.024 + 0.05);
+      tl.call(() => select(key), null, 0.15 + SCENARIOS[key].prompt.length * 0.024);
+    } else tl.call(() => select(key, { animate: false }), null, 0);
+    // first loop only: one sweep of the crosshair across the forecast, to show the chart can be read
+    if (!taught && key === 'base') {
+      taught = true;
+      const sweep = { i: 6 };
+      tl.to(sweep, { i: 11, duration: 1.6, ease: 'power1.inOut', onUpdate: () => placeCross(Math.round(sweep.i), false) }, 0.5);
+      tl.call(hideCross, null, 2.6);
+    }
+    beatTl = tl;
+  }
+  const sync = () => { if (!beatTl || !auto) return; inView && !hovering ? beatTl.resume() : beatTl.pause(); };
+  function stopAuto(mode = 'paused') {
+    auto = false; beatTl?.kill(); beatTl = null; hideCrossIfIdle();
+    tabs.forEach((t) => gsap.set($('.scn_prog i', t), { scaleX: 0 }));
+    setPlayUi(mode);
+  }
+  const hideCrossIfIdle = () => { if (!svg.matches(':hover') && document.activeElement !== svg) hideCross(); };
+  function startAuto(fromStart) {
+    if (fromStart) { beats = 0; beatIdx = 0; }
+    else beatIdx = ORDER.indexOf(current) + 1; // continue after the scenario on screen
+    auto = true; setPlayUi('playing'); runBeat(); sync();
+  }
+  playBtn.addEventListener('click', () => {
+    if (auto) stopAuto('paused');
+    else startAuto(playLabel.textContent.startsWith('Replay'));
+  });
+
+  /* ---- user control ---- */
+  const manual = () => { if (auto) stopAuto('paused'); };
+  tabs.forEach((t) => t.addEventListener('click', () => { manual(); cmd.value = ''; select(t.dataset.key); }));
+  $('[data-hp-tabs]', panel).addEventListener('keydown', (e) => {
+    const map = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
+    let i = ORDER.indexOf(current);
+    if (e.key in map) i = (i + map[e.key] + ORDER.length) % ORDER.length;
+    else if (e.key === 'Home') i = 0; else if (e.key === 'End') i = ORDER.length - 1; else return;
+    e.preventDefault(); manual(); select(ORDER[i], { focus: true });
+  });
+  // The command bar is a real filter: it narrows the five scenarios as you type; Enter opens the first match
+  const words = (s) => s.toLowerCase().replace(/[^a-z0-9% ]/g, ' ').split(/\s+/).filter(Boolean);
+  const matches = (q) => ORDER.filter((k) => { const hay = `${SCENARIOS[k].label} ${SCENARIOS[k].prompt} ${k}`.toLowerCase(); return words(q).every((w) => hay.includes(w) || (w === 'largest' && k === 'lose') || (w === 'biggest' && k === 'lose')); });
+  cmd.addEventListener('focus', manual);
+  cmd.addEventListener('input', () => {
+    const m = cmd.value.trim() ? matches(cmd.value) : ORDER;
+    tabs.forEach((t) => t.classList.toggle('is-filtered', !m.includes(t.dataset.key)));
+    panel.classList.toggle('has-nomatch', !m.length);
+  });
+  cmd.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const m = matches(cmd.value);
+    flashKey();
+    if (m.length) select(m[0]);
+    tabs.forEach((t) => t.classList.remove('is-filtered'));
+    panel.classList.toggle('has-nomatch', !m.length);
+  });
+  cmd.addEventListener('blur', () => { tabs.forEach((t) => t.classList.remove('is-filtered')); panel.classList.remove('has-nomatch'); });
+
+  // Pointer: mouse hover pauses the tour (resumes 1.5 s after leaving); touch swipes change scenario, press-and-hold scrubs
+  panel.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'mouse') return; hovering = true; clearTimeout(resumeT); sync(); });
+  panel.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'mouse') return; resumeT = setTimeout(() => { hovering = false; sync(); }, 1500); });
+  let touch = null;
+  svg.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse') { placeCross(indexFromX(e.clientX, e.clientY)); return; }
+    touch = { x: e.clientX, y: e.clientY, scrub: false, done: false };
+    touch.t = setTimeout(() => { if (touch && !touch.done) { touch.scrub = true; manual(); placeCross(indexFromX(touch.x, touch.y)); } }, 260);
+  });
+  svg.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'mouse') { placeCross(indexFromX(e.clientX, e.clientY)); return; }
+    if (!touch) return;
+    if (touch.scrub) { placeCross(indexFromX(e.clientX, e.clientY)); return; }
+    const dx = e.clientX - touch.x, dy = e.clientY - touch.y;
+    if (!touch.done && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      touch.done = true; clearTimeout(touch.t); manual();
+      const i = ORDER.indexOf(current);
+      select(ORDER[(i + (dx < 0 ? 1 : -1) + ORDER.length) % ORDER.length]);
+    } else if (Math.abs(dx) > 8 || Math.abs(dy) > 8) clearTimeout(touch.t);
+  });
+  const endTouch = () => { if (!touch) return; clearTimeout(touch.t); if (touch.scrub) setTimeout(hideCross, 1600); touch = null; };
+  svg.addEventListener('pointerup', endTouch); svg.addEventListener('pointercancel', endTouch);
   svg.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') hideCross(); });
-  svg.addEventListener('focus', () => placeCross(active ?? 8, true));
+  svg.addEventListener('focus', () => { manual(); placeCross(active ?? 8, true); });
   svg.addEventListener('blur', hideCross);
   svg.addEventListener('keydown', (e) => {
     const map = { ArrowRight: 1, ArrowLeft: -1, Home: -99, End: 99 };
     if (e.key in map) { e.preventDefault(); placeCross(Math.min(11, Math.max(0, (active ?? 8) + map[e.key])), true); }
     if (e.key === 'Escape') hideCross();
   });
+  phone.addEventListener('change', () => setAccounts(current, false));
 
+  /* ---- first frame ---- */
   render();
   setReadout('base', false);
-
-  // First-load intro: the forecast draws from "today" (CSS-free: the static SVG is already the full first frame)
-  if (!reduced) {
-    const len = el.fc.getTotalLength();
-    gsap.fromTo(el.fc, { strokeDasharray: len, strokeDashoffset: len }, { strokeDashoffset: 0, duration: 1.2, delay: 0.25, ease: 'power2.inOut', clearProps: 'strokeDasharray,strokeDashoffset' });
-    gsap.from([el.band, el.hi, el.lo], { opacity: 0, duration: 0.8, delay: 0.9 });
-  }
-
-  // "See a live forecast" soft CTA: bring the chart into view, focus it, show a scenario
-  $('[data-live-forecast]')?.addEventListener('click', () => {
-    const card = $('#live-forecast');
-    const go = () => { svg.focus({ preventScroll: true }); setTimeout(() => { setScenario('hire'); placeCross(9, true); }, reduced ? 0 : 350); };
-    const rect = card.getBoundingClientRect();
-    if (rect.top < 80 || rect.bottom > innerHeight) {
-      if (lenis) lenis.scrollTo(card, { offset: -110, duration: 1, onComplete: go });
-      else { card.scrollIntoView({ block: 'center' }); go(); }
-    } else go();
-  });
+  setDrivers('base', false);
+  setAccounts('base', false);
+  if (reduced) { setPlayUi('paused'); return; }
+  setPlayUi('playing');
+  // the forecast draws from "today" once; the static SVG is already the full first frame
+  const len = el.fc.getTotalLength();
+  gsap.fromTo(el.fc, { strokeDasharray: len, strokeDashoffset: len }, { strokeDashoffset: 0, duration: 1.2, delay: 0.5, ease: 'power2.inOut', clearProps: 'strokeDasharray,strokeDashoffset' });
+  gsap.from([el.band, el.hi, el.lo], { opacity: 0, duration: 0.8, delay: 1.1 });
+  new IntersectionObserver(([e]) => { inView = e.intersectionRatio >= 0.3; sync(); }, { threshold: [0, 0.3, 0.6] }).observe(panel);
+  gsap.delayedCall(2.4, () => { if (auto) runBeat(); sync(); });
 }
 
 /* =====================================================================
@@ -210,9 +411,9 @@ function initStickyCta() {
   const bar = $('[data-sticky-cta]');
   if (!bar) return;
   const link = bar.querySelector('a');
-  let pastHero = false, atEnd = false, atPlans = false;
+  let pastHero = false, atEnd = false, atPlans = false, atStory = false;
   const update = () => {
-    const on = pastHero && !atEnd && !atPlans;
+    const on = pastHero && !atEnd && !atPlans && !atStory;
     bar.classList.toggle('is-visible', on);
     bar.toggleAttribute('inert', !on);
     link.tabIndex = on ? 0 : -1;
@@ -221,11 +422,14 @@ function initStickyCta() {
   new IntersectionObserver(([e]) => { pastHero = !e.isIntersecting && e.boundingClientRect.top < 0; update(); }).observe($('.section_hero'));
   new IntersectionObserver(([e]) => { atEnd = e.isIntersecting; update(); }, { rootMargin: '0px 0px 0px 0px' }).observe($('[data-final-cta]'));
   // Pricing has its own buttons; the bar would only cover them
+  // the story card plays on a timer on phones; the bar would cover its last chapter
+  const story = $('[data-stage]');
+  if (story) new IntersectionObserver(([e]) => { atStory = e.isIntersecting; update(); }, { threshold: 0.15 }).observe(story);
   const plans = $('[data-plans]');
   if (plans) new IntersectionObserver(([e]) => { atPlans = e.isIntersecting; update(); }).observe(plans);
 }
 
-initChart();
+initHero();
 initMarquee();
 initStickyCta();
 
