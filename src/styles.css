@@ -1298,3 +1298,38 @@ textarea.form_input { min-height: 112px; resize: vertical; }
 
 /* Command bar note sits inside the bar on wide screens, so it never covers the readout */
 @media (min-width: 768px) { .hp_hint { top: 25px; left: auto; right: 64px; padding: 2px 8px; background: var(--paper-2); color: var(--ink); border-radius: 6px; } }
+
+/* /pricing/: the security row as a ruled list of plain statements with small line icons */
+.security_row { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: var(--s-24) var(--s-48); align-items: start; padding: var(--s-48) 0; border-top: 1px solid var(--rule); }
+.security_badges { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0; border-top: 1px solid var(--rule); }
+.sec-badge { display: flex; align-items: center; gap: 10px; padding: 14px 16px 14px 0; border-bottom: 1px solid var(--rule); font-size: 15px; }
+.sec-badge svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; color: var(--ink); }
+@media (max-width: 767px) { .security_row { grid-template-columns: 1fr; padding: var(--s-32) 0; } }
+/* Sign-in page */
+.section_signin { min-height: 100svh; display: flex; align-items: center; padding: calc(var(--nav-h) + 48px) 0 64px; }
+.section_signin > .padding-global { width: 100%; }
+.signin_layout { display: grid; place-items: center; }
+.signin_card { width: min(440px, 100%); padding: 36px 32px 28px; background: var(--white); border: 1px solid var(--rule); border-radius: 16px; box-shadow: 0 40px 80px -56px rgba(15,17,19,.45); }
+.signin_card .kestrel-mark { width: 32px; height: 32px; }
+.signin_card h1 { margin-top: 20px; font-size: 30px; letter-spacing: -0.025em; }
+.signin_lede { margin-top: 10px; color: var(--graphite); font-size: 15.5px; }
+.signin_form { margin-top: 24px; display: grid; gap: 10px; }
+.signin_label { font-family: var(--font-mono); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--graphite); }
+.signin_field { display: flex; align-items: center; height: 46px; border: 1px solid var(--rule); border-radius: 10px; padding: 0 12px; font-family: var(--font-mono); font-size: 14px; color: var(--graphite); background: var(--paper); }
+.signin_field input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; color: var(--ink); outline: none; padding: 0; }
+.signin_sso { width: 100%; margin-top: 4px; }
+.signin_sso:disabled, .signin_field input:disabled { cursor: not-allowed; }
+.signin_sso:disabled { opacity: .55; }
+.signin_note { margin-top: 14px; font-size: 13.5px; color: var(--graphite); }
+.signin_foot { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--rule); display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--graphite); }
+/* Pricing cards: the notes share a height, so the three buttons line up */
+@media (min-width: 992px) { .plan_note { min-height: 3em; } }
+/* Story chart note: a paper halo so the TODAY rule never strikes through it */
+.sc .sc-ghost text { paint-order: stroke; stroke: var(--white); stroke-width: 6px; stroke-linejoin: round; }
+/* Story: pinned content hangs from the top, so a taller final chapter grows downward instead of shifting everything up */
+@media (min-width: 1100px) { .story_pin { align-items: flex-start; } }
+/* Driver values: ink once they moved */
+.drv_val { color: var(--graphite); }
+.drv.is-moved .drv_val { color: var(--ink); }
+/* Logo strip stays on one line down to tablets */
+@media (max-width: 1180px) and (min-width: 768px) { .marquee.is-static .marquee_group { flex-wrap: nowrap; } .logo-word { transform: scale(.86); transform-origin: center; } }

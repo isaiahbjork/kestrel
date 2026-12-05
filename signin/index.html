@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- @include head -->
+  <title>Sign in · Kestrel</title>
+  <meta name="robots" content="noindex" />
+  <meta name="description" content="Sign in to your Kestrel workspace with your company's single sign-on." />
+  <link rel="stylesheet" href="/src/styles.css" />
+  <script>document.documentElement.classList.add('js')</script>
+</head>
+<body data-current="signin">
+<!-- @include nav -->
+<div class="page-wrapper">
+<main id="main" class="main-wrapper">
+  <section class="section_signin" aria-labelledby="signin-heading">
+    <div class="padding-global"><div class="container-large">
+      <div class="signin_layout">
+        <div class="signin_card">
+          <svg class="kestrel-mark" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><path d="M2 12.5 10 9.5 16 15"/><path d="M16 15 21 7 29.5 4.5"/><path class="kestrel-mark_tail" d="M16 15 13.5 26.5"/></svg>
+          <h1 id="signin-heading">Sign in to your workspace</h1>
+          <p class="signin_lede">Kestrel signs you in through your company's identity provider. There are no Kestrel passwords to remember.</p>
+          <form class="signin_form" onsubmit="return false" aria-describedby="signin-note">
+            <label class="signin_label" for="ws">Workspace</label>
+            <div class="signin_field"><span aria-hidden="true">app.kestrel.finance/</span><input id="ws" name="workspace" type="text" placeholder="your-company" autocomplete="organization" spellcheck="false" disabled /></div>
+            <button type="submit" class="button is-ink signin_sso" disabled>Continue with SSO</button>
+          </form>
+          <p class="signin_note" id="signin-note">Workspaces open from the link in your invite. Okta, Entra ID and Google are supported; your finance lead can resend the invite.</p>
+          <div class="signin_foot"><span>New to Kestrel?</span> <a href="%BASE%demo/" class="text-link"><span>Book a demo</span>
+            <svg class="button_arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+</main>
+</div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

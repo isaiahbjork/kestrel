@@ -174,7 +174,7 @@ async function initHero() {
       if (animate) gsap.to(bar, { width: w, duration: 0.7, ease: 'power3.inOut', overwrite: true }); else bar.style.width = w;
       const val = $('.drv_val', row);
       val.textContent = money(v);
-      val.className = `drv_val${diff > 0 ? ' is-up' : diff < 0 ? ' is-down' : ''}`;
+      val.className = 'drv_val';
       row.classList.toggle('is-moved', !!diff);
       row.title = diff ? `${money(diff)} against the base case` : '';
     });
