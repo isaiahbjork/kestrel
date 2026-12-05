@@ -24,7 +24,7 @@ const SCENARIOS = {
     label: 'Base case', prompt: 'base case, FY26',
     f: [4.17, 4.27, 4.38, 4.49, 4.61, 4.74], b: [0.035, 0.06, 0.092, 0.11, 0.13, 0.15],
     d: { new: 0.42, exp: 0.34, churn: -0.1, price: 0 },
-    acc: { title: 'Largest movers', count: '6 of 412', rows: [['brightwater', 'Renews Sep'], ['kittering', '+$40k', 'up'], ['fenwick', '+$22k', 'up'], ['lowmoor', '+$18k', 'up'], ['moss', '+$9k', 'up'], ['sable', '−$30k', 'down']] },
+    acc: { title: 'Largest movers', count: '6 of 412', rows: [['kittering', '+$40k', 'up'], ['fenwick', '+$22k', 'up'], ['lowmoor', '+$18k', 'up'], ['moss', '+$9k', 'up'], ['pellam', '−$14k', 'down'], ['sable', '−$30k', 'down']] },
   },
   hire: {
     label: 'Hire 4 AEs in Q3', prompt: 'hire 4 AEs in Q3',
@@ -48,7 +48,7 @@ const SCENARIOS = {
     label: 'SMB churn +2 pts', prompt: 'smb churn up 2 points',
     f: [4.16, 4.24, 4.33, 4.42, 4.51, 4.61], b: [0.04, 0.07, 0.1, 0.12, 0.14, 0.16],
     d: { new: 0.42, exp: 0.34, churn: -0.23, price: 0 },
-    acc: { title: 'SMB, first to churn', count: '4 of 233', rows: [['sable', '−$30k', 'down'], ['tidewell', '−$22k', 'down'], ['orla', '−$18k', 'down'], ['pellam', '−$14k', 'down'], ['brightwater', 'Renews Sep', '', 'dim'], ['kittering', '+$40k', 'up', 'dim']] },
+    acc: { title: 'SMB, first to churn', count: '4 of 233', rows: [['sable', '−$30k', 'down'], ['tidewell', '−$22k', 'down'], ['orla', '−$18k', 'down'], ['pellam', '−$14k', 'down'], ['kittering', '+$40k', 'up', 'dim'], ['fenwick', '+$22k', 'up', 'dim']] },
   },
 };
 const ORDER = ['base', 'hire', 'lose', 'price', 'smb'];
@@ -362,6 +362,11 @@ async function initHero() {
   suggest.className = 'hp_suggest'; suggest.hidden = true; suggest.setAttribute('role', 'group'); suggest.setAttribute('aria-label', 'Suggested scenarios');
   suggest.innerHTML = '<p data-suggest-msg>Try one of these</p>' + ORDER.map((k) => `<button type="button" data-suggest="${k}">${SCENARIOS[k].prompt}</button>`).join('');
   cmd.closest('.hp_cmd').after(suggest);
+  const hint = document.createElement('p');
+  hint.className = 'hp_hint'; hint.hidden = true; hint.setAttribute('aria-hidden', 'true');
+  cmd.closest('.hp_cmd').after(hint);
+  let hintT = 0;
+  const showHint = (text) => { hint.textContent = text; hint.hidden = false; clearTimeout(hintT); hintT = setTimeout(() => (hint.hidden = true), 4200); };
   const showSuggest = (on, msg) => { suggest.hidden = !on; if (msg) $('[data-suggest-msg]', suggest).textContent = msg; panel.classList.toggle('has-nomatch', on); };
   suggest.addEventListener('mousedown', (e) => e.preventDefault()); // keep focus in the bar
   suggest.addEventListener('click', (e) => {
@@ -381,7 +386,12 @@ async function initHero() {
     const q = cmd.value.trim(), m = q ? matches(q) : [];
     flashKey();
     tabs.forEach((t) => t.classList.remove('is-filtered'));
-    if (m.length) { showSuggest(false); select(m[0]); el.live.textContent = `Closest scenario: ${SCENARIOS[m[0]].label}. ${el.live.textContent}`; }
+    if (m.length) {
+      showSuggest(false); select(m[0]);
+      const exact = q.toLowerCase() === SCENARIOS[m[0]].prompt.toLowerCase();
+      if (!exact) showHint(`Closest saved scenario: ${SCENARIOS[m[0]].label}`);
+      el.live.textContent = `${exact ? '' : `Closest saved scenario: ${SCENARIOS[m[0]].label}. `}${el.live.textContent}`;
+    }
     else showSuggest(true, q ? `Nothing modelled for “${q}”. Try one of these:` : 'Try one of these:');
   });
   cmd.addEventListener('blur', () => { tabs.forEach((t) => t.classList.remove('is-filtered')); showSuggest(false); });

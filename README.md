@@ -8,12 +8,19 @@ marketing site, built the way a Webflow export is structured so it ports 1:1 int
 ## What's in it
 - **10 page types / 17 pages:** Home, Product, Pricing, Customers (CMS list) + 6 customer stories (CMS template), Changelog (CMS),
   Field notes blog (CMS list) + 3 articles (CMS template), Book a demo (validated form), designed 404.
-- **Signature moment:** a 300vh pinned scroll story. The product dashboard (HTML/SVG, no screenshots) builds itself in four steps tied
-  to the copy on the left: source tiles fly in, reconciliation rows tick to "Match", the forecast line draws, a board-pack PDF slides out.
-  Progress rail + SplitText line reveals. Scrubbed with GSAP ScrollTrigger, smoothed by Lenis (lerp 0.1).
-- **Hero:** an interactive forecast chart. Hover/touch (or arrow keys) scrubs a crosshair with mono tooltips; the Base / Hire 4 AEs /
-  Lose top account toggle morphs the line and confidence band with GSAP and counts the December figure. The first frame is static,
-  pre-baked SVG, so LCP is the H1.
+- **Hero:** a forecast workspace that flips through five scenarios on its own (Base, Hire 4 AEs in Q3, Lose top account,
+  Price +6% at Q4 renewals, SMB churn +2 pts). Each beat types its prompt into the command bar, morphs the line and 90% range
+  (monotone curves, so nothing overshoots), rolls the December number digit by digit, resizes the Jun → Dec bridge (ghost marks at
+  the base value) and filters "the accounts behind this number" with GSAP Flip (Brightwater struck through when it is lost, AE-ramp
+  rows when hiring). Two loops, then it rests on Base with Replay; pause button; hover pauses; any input stops it; swipe on phones.
+  The command bar is real: plain words map to the closest scenario, anything else opens "try one of these". The first frame is
+  static, pre-baked SVG, so LCP is the H1.
+- **Signature moment, "follow one invoice":** one timeline. Four sources connect read-only (skeleton rows until they do), the
+  Brightwater invoice, deal and bank line travel into one matched row, the ledger fills (1,198 matched, 6 need a look), the matched
+  rows narrow into the Jan–Jun bars, the actual line and the range replace last quarter's one-number spreadsheet line, payroll's
+  capacity joins as a driver, and the chart becomes page 6 of a 14-page board pack that ends as a shared file. Pinned and scrubbed
+  (200vh) from 1100px, captions change only once their result is on screen; under 1100px it is a story card on a timer with a
+  segmented progress bar, tap / swipe / hold, Replay after two loops (caption beside the card on tablets).
 - **Customer-story switcher:** three cards in normal flow; only `flex-grow` springs, so the open card squeezes its neighbours and
   settles with one soft overshoot. Nothing is absolutely positioned, so no card ever slides behind or over another. The quote keeps its
   open width while a card squeezes (clipped, never reflowed). Autoplays with a progress line when side by side (pauses on hover/focus,
@@ -21,33 +28,36 @@ marketing site, built the way a Webflow export is structured so it ports 1:1 int
 - **What's inside:** six product crops drawn in SVG (scenario prompt that types and re-forecasts, cohort heatmap, invoice-to-bank matching,
   board-pack figure tracing to its source row, variance alert, audit trail). Each plays once as it scrolls in, rests on its finished
   frame and replays on hover.
-- **Integrations:** twelve sources with custom 20px glyphs; light beams run along curved paths into a Kestrel hub at a steady cadence
-  (one every 0.5 s, alternating sides), the hub pulses and its row count ticks as each lands. Paused offscreen.
+- **Integrations:** a connections register: twelve hairline cells, each with what is read or sent, its scope string and its sync
+  cadence, filtered by All / Reads / Sends / Access without moving the page below.
 - **Pricing:** one hairline table (shared partial `partials/plans.html`, used on Home and Pricing), segmented Monthly / Annually switch
   with a sliding thumb, prices that roll inside a mask, annual saving in dollars.
 - **Security:** an access-scopes table (what Kestrel can read, with the scope string, and what it never does), ticks and crosses drawn
   in on enter, plus four plain proof points.
-- Also: custom source-tile icons in the dashboard, hero supporting copy and chart rising in after the H1 paints, metrics that settle from
-  blur (never counting through wrong values), SVG wordmark marquee, footnoted metrics, sticky mobile demo bar (hidden over pricing and
-  the final CTA), nav that shrinks into a pill, 2% paper grain.
+- Also: proof figures (metrics, prices, before/after) set in a serif figure face, figure captions (Fig. 1–3), small four-quarter
+  charts in the inactive quote cards, footnoted metrics, SVG wordmark marquee, nav that shrinks into a pill (its "Book a demo" stays
+  ink until then, so the first screen has one rust CTA), a mobile menu that locks the page, a filled footer wordmark, 2% paper grain.
 - **Brand system:** paper #F7F6F2 / ink #0F1113 / graphite / rule, rust #D2522B only on CTAs and chart lines (CTA fill darkened to
-  #C04A25 so white text passes AA), slate #3D5A80 for the band. Inter Tight + Inter + JetBrains Mono. Custom 24px icon set, 1.5px stroke.
+  #C04A25 so white text passes AA), slate #3D5A80 for the range. Inter Tight + Inter + JetBrains Mono, Newsreader for figures only.
+  Custom 24px icon set, 1.5px stroke.
 
 ## Quality
-| Lighthouse (live, GitHub Pages, 2026-12-04) | Perf | A11y | Best practices | SEO |
+| Lighthouse (live, GitHub Pages, 2026-12-04, round 3) | Perf | A11y | Best practices | SEO |
 |---|---|---|---|---|
-| Home, mobile (Moto G / slow 4G) | 100 | 100 | 100 | 100 |
+| Home, mobile (Moto G / slow 4G) | 99 | 100 | 100 | 100 |
 | Home, desktop | 100 | 100 | 100 | 100 |
 | Pricing, mobile | 100 | 100 | 100 | 100 |
 
-Home mobile: LCP 1.3 s, TBT 10 ms, CLS 0. JS: 52 KB gzip shared (GSAP + ScrollTrigger + Lenis) + 4 KB home, with the
-below-the-fold chunk (story, quote switcher, beams, feature scenes, security) 7 KB gzip loaded on idle. CSS is inlined (12.5 KB gzip).
-Fonts: 3 WOFF2 files, only the heading face preloaded, metric-matched fallbacks.
+Home mobile: LCP 1.6 s, TBT 70 ms, CLS 0 (measured with the machine heavily loaded; earlier runs of the same build scored 100).
+JS: 51 KB gzip shared (GSAP + ScrollTrigger + Lenis) + 7 KB hero, Flip 9 KB loaded after first paint, and the below-the-fold chunk
+(story, quotes, register, feature scenes, security) 11 KB gzip loaded on idle. CSS is inlined. Fonts: 4 WOFF2 files, only the
+heading face preloaded, metric-matched fallbacks.
 
-Accessibility: landmarks, skip link, visible rust focus rings, keyboard paths for the chart, scenario toggle, quote switcher (arrow keys),
-billing switch and menu, `aria-live` for scenario/price/quote changes, AA contrast. `prefers-reduced-motion`: no Lenis, no pin or scrub
-(dashboard shown finished, all four steps open), no marquee, beams or autoplay; feature scenes shown on their finished frame. Animation
-pauses when the tab is hidden and the beams stop offscreen.
+Accessibility: landmarks, skip link, visible rust focus rings, keyboard paths for the chart, the scenario tab list (arrow keys), the
+command bar, quote switcher (arrow keys), billing switch and menu, `aria-live` for scenario/price/quote changes, AA contrast. The nav
+offset lives on anchor targets (`scroll-margin-top`), not `scroll-padding` on the root, so tabbing through the header or opening the
+menu never moves the page. `prefers-reduced-motion`: no Lenis, no pin, scrub or tour; the story is shown finished; no marquee or
+autoplay; feature scenes shown on their finished frame. Animation pauses when the tab is hidden.
 
 ## Run it
 ```bash
@@ -70,4 +80,4 @@ src/        styles.css (Client-First classes), main.js (site-wide), home.js, hom
 public/     fonts, favicon, grain tile
 ```
 
-Deliverables in this folder: `cover.png`, `shot-1..4.png`, `demo.mp4` (58 s), `upwork.md`. Credits in `CREDITS.md`.
+Deliverables in this folder: `cover.png`, `shot-1..4.png`, `demo.mp4` (83 s), `upwork.md`. Credits in `CREDITS.md`.

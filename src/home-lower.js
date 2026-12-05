@@ -187,7 +187,9 @@ function initStory() {
     /* 03 Forecast: matched rows become the Jan–Jun bars, then the line, then the range */
     const t3 = CH[2][0];
     if (cam) { tl.to(stage, { y: -cam, duration: 0.75, ease: 'power3.inOut' }, t3); tl.to(tray, { opacity: 0, duration: 0.3 }, t3); }
-    tl.to(empty, { opacity: 0, duration: 0.4 }, t3 + 1.5);
+    tl.to(empty, { opacity: 0.45, duration: 0.4 }, t3 + 1.5);
+    const ghostLabel = $('text', empty);
+    at(t3 + 1.7, (on) => { ghostLabel.textContent = on ? 'Spreadsheet $4.95M, outside the range' : 'Spreadsheet: one number, $4.95M'; });
     tl.fromTo(legend, { opacity: 0 }, { opacity: 1, duration: 0.4, immediateRender: true }, t3 + 0.4);
     gsap.set(bars, { opacity: 0 });
     const visRows = lgRows.filter((r) => r.offsetParent !== null);
@@ -201,7 +203,7 @@ function initStory() {
       gsap.set(px, { left: 0, top: 0, x: srcR.x, y: srcR.y + srcR.h / 2 - 1, width: srcR.w, height: 2, opacity: 0 });
       // a matched row narrows to a sliver, travels to its month, then rises into the bar
       const t = t3 + 0.1 + i * 0.07;
-      tl.set(px, { opacity: 0.82 }, t);
+      tl.set(px, { opacity: 0.3 }, t);
       tl.to(px, { x: dst.x, width: dst.w, duration: 0.5, ease: 'power3.inOut' }, t);
       tl.to(px, { y: dst.y + dst.h - 2, duration: 0.5, ease: 'power2.inOut' }, t);
       tl.to(px, { y: dst.y, height: dst.h, duration: 0.4, ease: 'power3.out' }, t + 0.5);
@@ -210,7 +212,7 @@ function initStory() {
     });
     tl.to(lgRows, { opacity: 0.4, duration: 0.4 }, t3 + 0.1);
     tl.fromTo(act, { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.6, ease: 'power1.inOut', immediateRender: true }, t3 + 1.05);
-    tl.to(bars, { opacity: 0.16, duration: 0.4 }, t3 + 1.45);
+    tl.to(bars, { opacity: 0.5, duration: 0.4 }, t3 + 1.45);
     tl.fromTo(fc, { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.7, ease: 'power1.inOut', immediateRender: true }, t3 + 1.5);
     tl.fromTo(band, { opacity: 0 }, { opacity: 1, duration: 0.5, immediateRender: true }, t3 + 1.75);
     tl.fromTo(badge, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.3, immediateRender: true }, t3 + 2.05);
@@ -232,7 +234,7 @@ function initStory() {
     at(t4 + 0.05, (on) => { outLabel.textContent = on ? 'Board pack · Q3 FY26' : 'ARR forecast · FY26'; outMeta.textContent = on ? '14 pages' : 'Halyard'; chartcard.classList.toggle('is-page', on); });
     tl.fromTo(chrome, { height: 0, opacity: 0, marginBottom: 0 }, { height: 26, opacity: 1, marginBottom: 6, duration: 0.45, immediateRender: true }, t4 + 0.1);
     tl.to([badge, capChip], { opacity: 0, duration: 0.25 }, t4 + 0.1);
-    const k4 = wide ? 0.8 : 0.6, H4 = chartcard.offsetHeight + 32; // chrome adds 26 + 6
+    const k4 = wide ? (innerHeight > 860 ? 1 : 0.9) : 0.66, H4 = chartcard.offsetHeight + 32; // chrome adds 26 + 6
     tl.to(chartcard, { scale: k4, boxShadow: '0 30px 60px -36px rgba(15,17,19,.55)', duration: 0.7, ease: 'power3.inOut' }, t4 + 0.2);
     if (wide) tl.to(after, { y: -H4 * (1 - k4) + 4, duration: 0.7, ease: 'power3.inOut' }, t4 + 0.2);
     if (film.length && getComputedStyle(film[0].parentElement).display !== 'none') {
@@ -246,7 +248,7 @@ function initStory() {
       marks.forEach(([time, fn]) => { const on = t >= time; const was = last >= time; if (on !== was || last < 0) fn(on); });
       every.forEach((fn) => fn(t));
       last = t;
-      setChapter(chapterLock ?? chapterAt(t), chapterLock ?? capAt(t));
+      setChapter(chapterLock ?? chapterAt(t), capAt(t));
       ticks.forEach((tk, j) => gsap.set($('i', tk), { scaleX: Math.min(1, Math.max(0, (t - CH[j][0]) / (CH[j][1] - CH[j][0]))) }));
     }
     sync(0);
@@ -266,11 +268,25 @@ function initStory() {
     player?.stop(); player = null;
     if (desktop.matches) {
       build();
+      // scroll progress → chapter: before 0.06 the sources wait unconnected, then four equal bands
+      const BANDS = [0.06, 0.3, 0.54, 0.78];
+      const targetOf = (p) => BANDS.filter((b) => p >= b).length - 1;
+      let want = -2, play = null;
+      const goTo = (k) => {
+        if (k === want) return;
+        want = k;
+        const end = k < 0 ? 0 : CH[k][1] - 0.02; // rest just inside the chapter, so its own tab stays lit
+        const dist = Math.abs(end - tl.time());
+        play?.kill();
+        play = tl.tweenTo(end, { duration: Math.min(2.4, Math.max(0.5, dist * 0.62)), ease: dist > 3 ? 'power2.inOut' : 'none' });
+      };
       st = ScrollTrigger.create({
-        trigger: pin, start: 'top top', end: '+=200%', pin: true, scrub: 0.5, animation: tl,
+        trigger: pin, start: 'top top', end: '+=200%', pin: true,
+        onUpdate: (self) => goTo(targetOf(self.progress)),
+        onRefresh: (self) => { want = -2; goTo(targetOf(self.progress)); },
       });
       ticks.forEach((tk, j) => (tk.onclick = () => {
-        const y = st.start + ((CH[j][1] - 0.02) / 10) * (st.end - st.start);
+        const y = st.start + ((BANDS[j] + (BANDS[j + 1] ?? 1)) / 2) * (st.end - st.start);
         lenis ? lenis.scrollTo(y, { duration: 1.1 }) : window.scrollTo({ top: y, behavior: 'smooth' });
       }));
     } else {
@@ -289,7 +305,7 @@ function initStory() {
     replay.hidden = true; clip.after(replay); extras.push(replay);
     function play(k) {
       run?.kill(); i = k; done = false; replay.hidden = true;
-      chapterLock = k; setChapter(k);
+      chapterLock = k; setChapter(k, capAt(tl.time()));
       segs.forEach((_, j) => segFill(j, j < k ? 1 : 0));
       tl.time(CH[k][0]);
       run = gsap.timeline({ paused: !inView || held, onComplete: next });

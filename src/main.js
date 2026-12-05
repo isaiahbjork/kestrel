@@ -68,7 +68,7 @@ if (toggle && menu) {
   });
   window.matchMedia('(min-width: 861px)').addEventListener('change', (e) => e.matches && close());
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('is-open')) { close(); toggle.focus(); } });
-  document.addEventListener('click', (e) => { if (!e.target.closest('[data-navbar]')) close(); });
+  document.addEventListener('click', (e) => { if (!e.target.closest('[data-navbar]') || e.target === navbar) close(); });
 }
 
 // ---------- Reveal on enter ----------
