@@ -18,9 +18,11 @@ marketing site, built the way a Webflow export is structured so it ports 1:1 int
 - **Signature moment, "follow one invoice":** one timeline. Four sources connect read-only (skeleton rows until they do), the
   Brightwater invoice, deal and bank line travel into one matched row, the ledger fills (1,198 matched, 6 need a look), the matched
   rows narrow into the Jan–Jun bars, the actual line and the range replace last quarter's one-number spreadsheet line, payroll's
-  capacity joins as a driver, and the chart becomes page 6 of a 14-page board pack that ends as a shared file. Pinned and scrubbed
-  (200vh) from 1100px, captions change only once their result is on screen; under 1100px it is a story card on a timer with a
-  segmented progress bar, tap / swipe / hold, Replay after two loops (caption beside the card on tablets).
+  capacity joins as a driver, the spreadsheet's single number stays as a ghost so you can see it sits outside the range, and the
+  chart becomes page 6 of a 14-page board pack that ends as a shared file. From 1100px it is pinned for 200vh in four discrete
+  chapters: scroll picks the chapter and a timed transition plays it, so no half-finished frame is ever left on screen; captions
+  and the chapter rail change together, once each result is on screen, and the layout fits 1280×720 laptops. Under 1100px it is a
+  story card on a timer with a segmented progress bar, tap / swipe / hold, Replay after two loops (caption beside it on tablets).
 - **Customer-story switcher:** three cards in normal flow; only `flex-grow` springs, so the open card squeezes its neighbours and
   settles with one soft overshoot. Nothing is absolutely positioned, so no card ever slides behind or over another. The quote keeps its
   open width while a card squeezes (clipped, never reflowed). Autoplays with a progress line when side by side (pauses on hover/focus,
@@ -34,9 +36,10 @@ marketing site, built the way a Webflow export is structured so it ports 1:1 int
   with a sliding thumb, prices that roll inside a mask, annual saving in dollars.
 - **Security:** an access-scopes table (what Kestrel can read, with the scope string, and what it never does), ticks and crosses drawn
   in on enter, plus four plain proof points.
+- **Logo strip:** six customer wordmarks, plain and static (no generated glyphs, no marquee).
 - Also: proof figures (metrics, prices, before/after) set in a serif figure face, figure captions (Fig. 1–3), small four-quarter
-  charts in the inactive quote cards, footnoted metrics, SVG wordmark marquee, nav that shrinks into a pill (its "Book a demo" stays
-  ink until then, so the first screen has one rust CTA), a mobile menu that locks the page, a filled footer wordmark, 2% paper grain.
+  charts in the inactive quote cards, footnoted metrics, nav that shrinks into a pill (its "Book a demo" stays ink, so the first screen has one
+  rust CTA), a mobile menu that locks the page and dims what's behind it, an og:image, 2% paper grain.
 - **Brand system:** paper #F7F6F2 / ink #0F1113 / graphite / rule, rust #D2522B only on CTAs and chart lines (CTA fill darkened to
   #C04A25 so white text passes AA), slate #3D5A80 for the range. Inter Tight + Inter + JetBrains Mono, Newsreader for figures only.
   Custom 24px icon set, 1.5px stroke.
@@ -46,9 +49,10 @@ marketing site, built the way a Webflow export is structured so it ports 1:1 int
 |---|---|---|---|---|
 | Home, mobile (Moto G / slow 4G) | 99 | 100 | 100 | 100 |
 | Home, desktop | 100 | 100 | 100 | 100 |
-| Pricing, mobile | 100 | 100 | 100 | 100 |
+| Pricing, mobile | 99 | 100 | 100 | 100 |
 
-Home mobile: LCP 1.6 s, TBT 70 ms, CLS 0 (measured with the machine heavily loaded; earlier runs of the same build scored 100).
+Home mobile: LCP 1.6 s, TBT 70 ms, CLS 0; pricing mobile LCP 1.8 s. Measured on the live site with the machine under heavy load
+(load average 10–37); earlier runs of near-identical builds scored 100.
 JS: 51 KB gzip shared (GSAP + ScrollTrigger + Lenis) + 7 KB hero, Flip 9 KB loaded after first paint, and the below-the-fold chunk
 (story, quotes, register, feature scenes, security) 11 KB gzip loaded on idle. CSS is inlined. Fonts: 4 WOFF2 files, only the
 heading face preloaded, metric-matched fallbacks.

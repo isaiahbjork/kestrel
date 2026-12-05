@@ -68,7 +68,8 @@ a { color: inherit; }
 button { font: inherit; color: inherit; }
 ::selection { background: var(--ink); color: var(--paper); }
 :focus-visible { outline: 2px solid var(--rust); outline-offset: 3px; border-radius: 4px; }
-h1, h2, h3, h4, .button, .forecast-card_value, table, .text-style-mono { font-variant-numeric: tabular-nums; }
+h3, h4, .button, .forecast-card_value, table, .text-style-mono { font-variant-numeric: tabular-nums; }
+h1, h2 { font-variant-numeric: proportional-nums; }
 h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.02em; line-height: 1.05; margin: 0; text-wrap: balance; }
 p { margin: 0; text-wrap: pretty; }
 .skip-link { position: fixed; left: 16px; top: -60px; z-index: 200; background: var(--ink); color: var(--paper); padding: 10px 16px; border-radius: 6px; text-decoration: none; }
@@ -147,8 +148,8 @@ p { margin: 0; text-wrap: pretty; }
   transition: max-width .5s var(--ease-out), padding .5s var(--ease-out), background-color .3s, border-color .3s, box-shadow .3s;
 }
 .navbar_component.is-pill .navbar_container {
-  max-width: 880px; padding: 0 6px 0 18px; background: rgba(247, 246, 242, .92); border-color: var(--rule);
-  box-shadow: 0 8px 24px -12px rgba(15, 17, 19, .18); backdrop-filter: saturate(1.2) blur(8px);
+  max-width: 880px; padding: 0 6px 0 18px; background: rgba(247, 246, 242, .97); border-color: var(--rule);
+  box-shadow: 0 8px 24px -12px rgba(15, 17, 19, .18); backdrop-filter: saturate(1.2) blur(16px); -webkit-backdrop-filter: saturate(1.2) blur(16px);
 }
 .navbar_logo-link { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); min-height: 44px; }
 .navbar_wordmark { font-family: var(--font-display); font-weight: 600; font-size: 20px; letter-spacing: -0.03em; }
@@ -366,7 +367,7 @@ html.is-locked, html.is-locked body { overflow: hidden; }
   .hp_main .fc-axis text, .hp_main .fc-plan-label, .hp_main .fc-today-label { font-size: 23px; }
   .hp_main .fc-y text { transform: translate(50px, -8px); }
   .hp_main .fc-y text:last-child { display: none; }
-  .hp_main .fc-plan-label { transform: translate(104px, 8px); }
+  .hp_main .fc-plan-label { transform: translate(100px, 8px); font-size: 18px; }
   .hp_main .fc-today-label { transform: translate(-6px, 0); }
   .hp_main .fc-axis [data-fc-months] text { display: none; }
   .hp_main .fc-axis [data-fc-months] text:nth-child(3n+1) { display: inline; }
@@ -1243,7 +1244,7 @@ textarea.form_input { min-height: 112px; resize: vertical; }
 @media (max-width: 1179px) { .proof-card_row b { font-size: 18px; white-space: nowrap; } }
 
 /* Laptop screens 820 px tall or less: the pinned story keeps its caption, stage and chapter rail inside the viewport */
-@media (min-width: 1100px) and (max-height: 820px) {
+@media (min-width: 1100px) and (max-height: 920px) {
   .story_pin { padding-top: calc(var(--nav-h) + 8px); padding-bottom: 14px; }
   .story_lede { display: none; }
   .story_top { grid-template-columns: minmax(0, 1fr); }
@@ -1253,7 +1254,7 @@ textarea.form_input { min-height: 112px; resize: vertical; }
   .stage_label { padding-bottom: 6px; margin-bottom: 8px; }
   .lg_row:nth-child(n+5) { display: none; }
   .match_slot { height: 30px; }
-  .filetile { margin-top: 12px; padding: 10px 14px; }
+  .filetile { margin-top: 24px; padding: 10px 14px; }
   .filetile > div:not(.filetile_share) > span { display: none; }
   .filetile_share { margin-top: 4px; padding-top: 6px; }
   .story_foot { margin-top: 10px; }
@@ -1294,3 +1295,6 @@ textarea.form_input { min-height: 112px; resize: vertical; }
 /* Tablets: the card spans its column, and the caption lines up with the card's top */
 @media (min-width: 768px) and (max-width: 899px) { .stage { max-width: none; } }
 @media (min-width: 900px) and (max-width: 1099px) { .section_story .container-large { align-items: start; } .story_top { align-self: start; } .story_foot { align-self: start; } }
+
+/* Command bar note sits inside the bar on wide screens, so it never covers the readout */
+@media (min-width: 768px) { .hp_hint { top: 25px; left: auto; right: 64px; padding: 2px 8px; background: var(--paper-2); color: var(--ink); border-radius: 6px; } }

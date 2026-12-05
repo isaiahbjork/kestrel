@@ -72,6 +72,7 @@ function initStory() {
   const STATUS = ['Not connected', 'Connecting…', 'Read-only · 09:38'];
   let chapter = -1, chapterLock = null; // the timer-driven card names its own chapter
   let capShown = -2;
+  let deskLock = null; // desktop: the chapter scroll asked for
   function setChapter(i, cap = i) {
     if (i !== chapter) { chapter = i; ticks.forEach((t, j) => t.classList.toggle('is-on', j === i)); }
     if (cap === capShown) return;
@@ -249,7 +250,7 @@ function initStory() {
       marks.forEach(([time, fn]) => { const on = t >= time; const was = last >= time; if (on !== was || last < 0) fn(on); });
       every.forEach((fn) => fn(t));
       last = t;
-      setChapter(capAt(t), capAt(t));
+      setChapter(deskLock ?? capAt(t), deskLock ?? capAt(t));
       ticks.forEach((tk, j) => gsap.set($('i', tk), { scaleX: Math.min(1, Math.max(0, (t - CH[j][0]) / (CH[j][1] - CH[j][0]))) }));
     }
     sync(0);
@@ -266,7 +267,7 @@ function initStory() {
   const desktop = window.matchMedia('(min-width: 1100px)');
   let player = null;
   function setup() {
-    player?.stop(); player = null;
+    player?.stop(); player = null; deskLock = null;
     if (desktop.matches) {
       build();
       // scroll progress → chapter: before 0.06 the sources wait unconnected, then four equal bands
@@ -275,7 +276,7 @@ function initStory() {
       let want = -2, play = null;
       const goTo = (k) => {
         if (k === want) return;
-        want = k;
+        want = k; deskLock = k; setChapter(k, k);
         const end = k < 0 ? 0 : CH[k][1] - 0.02; // rest just inside the chapter, so its own tab stays lit
         const dist = Math.abs(end - tl.time());
         play?.kill();
