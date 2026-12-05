@@ -281,7 +281,8 @@ html.is-locked, html.is-locked body { overflow: hidden; }
 .acct_arr { text-align: right; color: var(--graphite); }
 .acct_eff { text-align: right; color: var(--ink); white-space: nowrap; }
 .acct_eff.is-up { color: var(--ok); } .acct_eff.is-down { color: var(--rust-text); }
-.acct.is-dim { opacity: .32; }
+.acct.is-dim .acct_name, .acct.is-dim .acct_eff, .acct.is-dim .acct_seg, .acct.is-dim .acct_arr { color: var(--graphite); }
+.acct.is-dim .acct_name { color: #6B7077; }
 .acct.is-strike .acct_name { color: var(--rust-text); }
 .acct.is-strike .acct_name::after { content: ''; position: absolute; left: 0; right: 0; top: 52%; height: 1.5px; background: var(--rust); transform-origin: left; animation: strike .5s var(--ease-out) both; }
 .acct.is-new .acct_name { color: var(--ink); }
@@ -373,7 +374,7 @@ html.is-locked, html.is-locked body { overflow: hidden; }
   background: var(--ink); color: var(--paper); border-radius: 8px; padding: 8px 10px; font-family: var(--font-mono); font-size: 11.5px; line-height: 1.45; white-space: nowrap;
   transition: opacity .15s;
 }
-.fc-tip.is-on { opacity: 1; }
+.fc-tip.is-on { opacity: 1; transition: none; }
 .fc-tip b { font-weight: 400; color: var(--rust-on-ink); }
 .fc-tip .fc-tip-k { color: var(--graphite-on-ink); }
 .forecast-card_foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; padding: 12px 22px 16px; border-top: 1px solid var(--rule); font-family: var(--font-mono); font-size: 11.5px; color: var(--graphite); }
@@ -451,7 +452,7 @@ html.is-locked, html.is-locked body { overflow: hidden; }
 .match_head { display: flex; justify-content: space-between; align-items: baseline; padding: 0 2px 4px; }
 .match_head b { font-family: var(--font-display); font-weight: 600; font-size: 16px; letter-spacing: -0.01em; }
 .match_head span { font-family: var(--font-mono); font-size: 11.5px; color: var(--graphite); }
-.match:not(.is-done) .match_head { opacity: .45; }
+.match:not(.is-done) .match_head b { color: var(--graphite); }
 .match_slot { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 10px; align-items: center; height: 34px; padding: 0 10px; border-radius: 8px; background: var(--paper); font-family: var(--font-mono); font-size: 13px; white-space: nowrap; }
 .match_slot small { font-size: 11px; color: var(--graphite); text-transform: uppercase; letter-spacing: .04em; }
 .match_slot span, .match_slot em { overflow: hidden; text-overflow: ellipsis; font-style: normal; transition: opacity .3s; }
@@ -484,7 +485,7 @@ html.is-locked, html.is-locked body { overflow: hidden; }
 .sc .sc-fc { fill: none; stroke: var(--rust); stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: round; }
 .sc .sc-band { fill: var(--slate); fill-opacity: .13; }
 .sc .sc-today { stroke: var(--ink); stroke-opacity: .25; }
-.sc .sc-empty { font-size: 12px; fill: #9A9C9F; }
+.sc .sc-empty { font-size: 12px; fill: var(--graphite); }
 .sc_badge { position: absolute; right: 14px; top: 14px; font-family: var(--font-mono); font-size: 12px; color: var(--paper); background: var(--ink); border-radius: 5px; padding: 4px 9px; opacity: 0; }
 .sc_chip { position: absolute; left: 14px; top: 14px; font-family: var(--font-mono); font-size: 12px; color: var(--ink); background: var(--white); border: 1px solid var(--rule); border-radius: 999px; padding: 4px 10px; opacity: 0; }
 .film { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 5px; }

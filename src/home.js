@@ -72,7 +72,7 @@ function smooth(pts, t = 0.18) {
 }
 
 // Rolling digits: each digit is a 0–9 column that slides; tabular figures keep every width fixed
-function roller(el) {
+function roller(el, sr) {
   const cols = [];
   const build = (text) => {
     el.textContent = '';
@@ -88,7 +88,7 @@ function roller(el) {
   };
   build(el.textContent.trim());
   return (text, animate) => {
-    el.setAttribute('aria-label', text);
+    if (sr) sr.textContent = text;
     const digits = [...text].filter((c) => /\d/.test(c)).map(Number);
     digits.forEach((d, i) => {
       if (!cols[i]) return;
@@ -148,7 +148,7 @@ async function initHero() {
     if (active != null) placeCross(active, false);
   }
 
-  const roll = roller(el.value);
+  const roll = roller(el.value, $('[data-fc-value-sr]', panel));
   let current = 'base';
 
   function setDrivers(key, animate) {
@@ -187,7 +187,7 @@ async function initHero() {
     if (Flip) {
       Flip.from(flipState, {
         duration: 0.65, ease: 'power3.inOut', stagger: 0.03, absolute: true, nested: false,
-        onEnter: (els) => gsap.fromTo(els, { opacity: 0, y: 10 }, { opacity: (i, t) => (t.classList.contains('is-dim') ? 0.32 : 1), y: 0, duration: 0.45, delay: 0.2, stagger: 0.04, clearProps: 'opacity,transform' }),
+        onEnter: (els) => gsap.fromTo(els, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.45, delay: 0.2, stagger: 0.04, clearProps: 'opacity,transform' }),
         onLeave: (els) => gsap.to(els, { opacity: 0, duration: 0.25 }),
       });
     }
@@ -266,7 +266,6 @@ async function initHero() {
   function setPlayUi(mode) { // 'playing' | 'paused' | 'replay'
     playBtn.classList.toggle('is-paused', mode !== 'playing');
     playLabel.textContent = mode === 'playing' ? 'Pause tour' : mode === 'replay' ? 'Replay tour' : 'Play tour';
-    playBtn.setAttribute('aria-label', mode === 'playing' ? 'Pause the scenario tour' : mode === 'replay' ? 'Replay the scenario tour' : 'Play the scenario tour');
     panel.classList.toggle('is-manual', mode !== 'playing');
   }
   const typeInto = (text) => {
