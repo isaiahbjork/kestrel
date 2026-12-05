@@ -141,7 +141,7 @@ async function initHero() {
 
   // animated chart state: f0..f5, b0..b5
   const state = {};
-  const load = (key) => { SCENARIOS[key].f.forEach((v, i) => (state[`f${i}`] = v)); SCENARIOS[key].b.forEach((v, i) => (state[`b${i}`] = v)); state.drop = SCENARIOS[key].drop || 0; };
+  const load = (key) => { SCENARIOS[key].f.forEach((v, i) => (state[`f${i}`] = v)); SCENARIOS[key].b.forEach((v, i) => (state[`b${i}`] = v)); state.drop = SCENARIOS[key].drop || 0; Object.entries(SCENARIOS[key].d).forEach(([k, v]) => (state[`d_${k}`] = v)); };
   load('base');
   let active = null;
   // A lost renewal is a step, not a curve: the series runs smooth up to September at its pre-loss value, drops
@@ -164,6 +164,7 @@ async function initHero() {
     el.fc.setAttribute('d', stepped(f).fwd);
     el.hi.setAttribute('d', hi.fwd); el.lo.setAttribute('d', lo.fwd);
     el.band.setAttribute('d', `${hi.fwd} L ${lo.rev.slice(2)} Z`);
+    drawReadouts();
     const nx = xAt(8), ny = yAt(state.f2);
     note.setAttribute('transform', `translate(${nx.toFixed(1)} ${ny.toFixed(1)})`);
     if (active != null) placeCross(active, false);
@@ -173,24 +174,34 @@ async function initHero() {
   note.innerHTML = '<line x1="0" x2="0" y1="6" y2="22"/><circle r="3.5"/><text x="0" y="36" text-anchor="middle">BRIGHTWATER −$384K · SEP</text>';
   el.cross.before(note);
 
-  const roll = roller(el.value, $('[data-fc-value-sr]', panel));
+  const valueSr = $('[data-fc-value-sr]', panel);
   let current = 'base';
 
-  function setDrivers(key, animate) {
+  // Which rows moved is a property of the scenario chosen; the values themselves are drawn every frame from state
+  function markDrivers(key) {
     const d = SCENARIOS[key].d, base = SCENARIOS.base.d;
     Object.entries(drivers).forEach(([k, row]) => {
-      const v = d[k], diff = +(v - base[k]).toFixed(2);
-      const bar = $('.drv_bar i', row);
-      bar.classList.toggle('is-down', v < 0);
-      const w = `${Math.min(100, (Math.abs(v) / 0.7) * 100)}%`;
-      if (animate) gsap.to(bar, { width: w, duration: 0.7, ease: 'power3.inOut', overwrite: true }); else bar.style.width = w;
-      const val = $('.drv_val', row);
-      val.textContent = money(v);
-      val.className = 'drv_val';
+      const diff = +(d[k] - base[k]).toFixed(2);
       row.classList.toggle('is-moved', !!diff);
       row.title = diff ? `${money(diff)} against the base case` : '';
     });
-    bridgeEnd.textContent = fmt(SCENARIOS[key].f[5]);
+  }
+  // Number, vs-plan delta, December range, bridge bars and total: all read the same tweened state as the chart,
+  // so every panel shows the same moment of the same scenario.
+  function drawReadouts() {
+    const v = state.f5, b = state.b5, pct = ((v - PLAN) / PLAN) * 100;
+    el.value.textContent = fmt(v);
+    el.delta.textContent = `${pct >= 0 ? '+' : '−'}${Math.abs(pct).toFixed(1)}% vs plan`;
+    el.delta.classList.toggle('is-up', pct >= 0); el.delta.classList.toggle('is-down', pct < 0);
+    el.q3.textContent = `$${(v - b).toFixed(2)}–${(v + b).toFixed(2)}M`;
+    Object.entries(drivers).forEach(([k, row]) => {
+      const dv = state[`d_${k}`] ?? 0;
+      const bar = $('.drv_bar i', row);
+      bar.classList.toggle('is-down', dv < -0.004);
+      bar.style.width = `${Math.min(100, (Math.abs(dv) / 0.7) * 100)}%`;
+      $('.drv_val', row).textContent = money(Math.abs(dv) < 0.005 ? 0 : dv);
+    });
+    bridgeEnd.textContent = fmt(v);
   }
 
   const FlipP = reduced ? null : import('gsap/Flip').then(({ Flip }) => { gsap.registerPlugin(Flip); return Flip; });
@@ -222,14 +233,7 @@ async function initHero() {
     if (enter.length) gsap.fromTo(enter, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out', delay: state ? 0.12 : 0, stagger: 0.04, clearProps: 'opacity,transform' });
   }
 
-  function setReadout(key, animate) {
-    const s = SCENARIOS[key], target = s.f[5];
-    const pct = ((target - PLAN) / PLAN) * 100;
-    el.delta.textContent = `${pct >= 0 ? '+' : '−'}${Math.abs(pct).toFixed(1)}% vs plan`;
-    el.delta.classList.toggle('is-up', pct >= 0); el.delta.classList.toggle('is-down', pct < 0);
-    el.q3.textContent = `$${(target - s.b[5]).toFixed(2)}–${(target + s.b[5]).toFixed(2)}M`;
-    roll(fmt(target), animate);
-  }
+  function setReadout(key) { valueSr.textContent = fmt(SCENARIOS[key].f[5]); }
 
   function select(key, { animate = !reduced, focus = false } = {}) {
     const i = ORDER.indexOf(key);
@@ -247,14 +251,16 @@ async function initHero() {
     SCENARIOS[key].f.forEach((v, k) => (target[`f${k}`] = v));
     SCENARIOS[key].b.forEach((v, k) => (target[`b${k}`] = v));
     target.drop = SCENARIOS[key].drop || 0;
+    Object.entries(SCENARIOS[key].d).forEach(([k, v]) => (target[`d_${k}`] = v));
+    markDrivers(key);
+    setReadout(key);
+    setAccounts(key, animate);
     if (animate) gsap.to(state, { ...target, duration: 0.9, ease: 'power3.inOut', onUpdate: render, overwrite: true });
     else { Object.assign(state, target); render(); }
-    setReadout(key, animate);
-    setDrivers(key, animate);
-    setAccounts(key, animate);
     const s = SCENARIOS[key];
     el.title.textContent = `FY26 ARR forecast, ${s.label.toLowerCase()} scenario`;
-    el.live.textContent = `${s.label}: December exit ARR ${fmt(s.f[5])}, ${el.delta.textContent}. ${acctTitle.textContent}.`;
+    const pct = ((s.f[5] - PLAN) / PLAN) * 100;
+    el.live.textContent = `${s.label}: December exit ARR ${fmt(s.f[5])}, ${pct >= 0 ? '+' : '−'}${Math.abs(pct).toFixed(1)}% vs plan. ${acctTitle.textContent}.`;
   }
 
   /* ---- crosshair + tooltip ---- */
@@ -444,8 +450,8 @@ async function initHero() {
 
   /* ---- first frame ---- */
   render();
-  setReadout('base', false);
-  setDrivers('base', false);
+  setReadout('base');
+  markDrivers('base');
   setAccounts('base', false);
   if (reduced) { setPlayUi('paused'); return; }
   setPlayUi('playing');
