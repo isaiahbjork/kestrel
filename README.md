@@ -15,6 +15,8 @@ marketing site, built the way a Webflow export is structured so it ports 1:1 int
   rows when hiring); a lost renewal is drawn as a step down in September, not a curve. Two loops, then it rests on Base with Replay; pause button; hover pauses; any input stops it; swipe on phones.
   The command bar is real: plain words map to the closest scenario, anything else opens "try one of these". The first frame is
   static, pre-baked SVG, so LCP is the H1.
+- **Statement band:** after the logos, one full-width, type-only band on ink: "Your board doesn't need one number. It needs a
+  range it can trust, and the invoice behind every figure."
 - **Signature moment, "follow one invoice":** one timeline. Four sources connect read-only (skeleton rows until they do), the
   Brightwater invoice, deal and bank line travel into one matched row, the ledger fills (1,198 matched, 6 need a look), the matched
   rows narrow into the Jan–Jun bars, the actual line and the range replace last quarter's one-number spreadsheet line, payroll's
@@ -44,18 +46,19 @@ marketing site, built the way a Webflow export is structured so it ports 1:1 int
 - **The fan:** the forecast range (a point opening into a band, rust forecast line) is the one recurring device: section
   markers, the logo-strip rule, the closing CTA, beside the footer logo and in the og:image. "What's inside" keeps its dash.
 - **Brand system:** paper #F7F6F2 / ink #0F1113 / graphite / rule, rust #D2522B only on CTAs and chart lines (CTA fill darkened to
-  #C04A25 so white text passes AA), slate #3D5A80 for the range. Inter Tight + Inter + JetBrains Mono, Newsreader for figures only.
+  #C04A25 so white text passes AA), slate #3D5A80 for the range. Inter Tight + Inter + JetBrains Mono for words and data labels; every display figure (hero number, stats, prices, proof) in
+  Newsreader. One rust primary button everywhere. Text outside the product drawings is 12px or larger.
   Custom 24px icon set, 1.5px stroke.
 
 ## Quality
 | Lighthouse (live, GitHub Pages, 2026-12-04, round 3) | Perf | A11y | Best practices | SEO |
 |---|---|---|---|---|
-| Home, mobile (Moto G / slow 4G) | 99 | 100 | 100 | 100 |
+| Home, mobile (Moto G / slow 4G) | 98–100 | 100 | 100 | 100 |
 | Home, desktop | 100 | 100 | 100 | 100 |
-| Pricing, mobile | 99 | 100 | 100 | 100 |
+| Pricing, mobile | 100 | 100 | 100 | 100 |
 
-Final live run: home mobile LCP 1.7 s, TBT 30 ms, CLS 0; pricing mobile LCP 2.0 s. Measured with the machine under heavy load
-(load average 13–18); earlier runs of near-identical builds scored 100 on both.
+Final live build, three home-mobile runs: 98 (LCP 2.1 s), 99 (LCP 1.7 s, TBT 110 ms), 100 (LCP 1.7 s, TBT 30 ms), CLS 0 in all,
+measured with the machine under heavy load (load average 12–17). The LCP element is the H1.
 JS: 51 KB gzip shared (GSAP + ScrollTrigger + Lenis) + 7 KB hero, Flip 9 KB loaded after first paint, and the below-the-fold chunk
 (story, quotes, register, feature scenes, security) 11 KB gzip loaded on idle. CSS is inlined. Fonts: 4 WOFF2 files, only the
 heading face preloaded, metric-matched fallbacks.

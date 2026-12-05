@@ -1415,3 +1415,5 @@ textarea.form_input { min-height: 112px; resize: vertical; }
 .statement { font-family: var(--font-display); font-weight: 600; font-size: clamp(36px, 5.4vw, 84px); line-height: 1.02; letter-spacing: -0.035em; max-width: 17ch; text-wrap: balance; }
 .statement em { font-style: normal; color: var(--rust-on-ink); }
 .statement_by { margin-top: clamp(24px, 3vw, 40px); font-family: var(--font-mono); font-size: 13px; color: var(--graphite-on-ink); }
+/* The statement band now closes the logo strip, so the strip's own rule (which straddled the band's edge) goes */
+.section_logos::after { display: none; }
