@@ -14,8 +14,8 @@ const phone = (img, x, y, w) => `<div class="phone" style="left:${x}px;top:${y}p
 const jobs = {
   cover: [1600, 1200, browser('d-hero-hire', 100, 96, 1400) + `<div class="title">Kestrel <span>· Webflow SaaS landing page</span></div>`],
   'shot-1': [1600, 1000, browser('d-story', 100, 70, 1400, 788)],
-  'shot-2': [1600, 1000, phone('m-hero', 170, 70, 380) + phone('m-story', 610, 70, 380) + phone('m-pricing', 1050, 70, 380)],
-  'shot-3': [1600, 1000, browser('d-testimonial', 64, 110, 900, 506) + browser('d-integrations', 636, 380, 900, 506)],
+  'shot-2': [1600, 1000, phone('m-hero', 170, 70, 380) + phone('m-pack', 610, 70, 380) + phone('m-pricing', 1050, 70, 380)],
+  'shot-3': [1600, 1000, browser('d-cover', 64, 110, 900, 506) + browser('d-testimonial', 636, 380, 900, 506)],
   'shot-4': [1600, 1000, browser('d-pricing', 100, 70, 1400, 788)],
 };
 const b = await launch();

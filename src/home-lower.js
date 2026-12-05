@@ -94,6 +94,9 @@ function initStory() {
     clip.classList.remove('is-cam'); clip.style.height = ''; out.style.height = '';
     const wide = getComputedStyle(stage).gridTemplateColumns.split(' ').length > 1;
     drawChart(wide && innerHeight > 860 ? { h: 316 } : undefined); // tall screens: the plot fills the column
+    // the page header that joins the card in chapter 4 (26 + 6 px) is reserved now, so the rail below never jumps
+    out.style.minHeight = '';
+    if (wide) out.style.minHeight = `${out.offsetHeight + 32}px`;
     // Stacked layouts: the card is a fixed frame with two scenes. Scene one is the sources and the ledger; in scene
     // two the camera glides down to the forecast, which is drawn as tall as the frame allows.
     let cam = 0;
@@ -170,8 +173,9 @@ function initStory() {
       gsap.set(tr, { left: 0, top: 0, x: from.x, y: from.y, width: from.w, height: from.h, opacity: 0 });
       const t = CH[1][0] + 0.25 + i * 0.16;
       tl.set(tr, { opacity: 1 }, t);
-      tl.to(tr, { x: to.x, width: to.w, duration: 0.9, ease: 'power3.inOut' }, t);
-      tl.to(tr, { y: to.y, height: to.h, duration: 0.9, ease: 'power2.inOut' }, t);
+      // across first, then up or down: a record never crosses the rows of the other sources on its way
+      tl.to(tr, { x: to.x, width: to.w, duration: 0.9, ease: 'power2.inOut' }, t);
+      tl.to(tr, { y: to.y, height: to.h, duration: 0.9, ease: 'power4.inOut' }, t);
       if (hot[i]) tl.to(hot[i], { strokeDashoffset: 0, duration: 0.9, ease: 'power3.inOut' }, t);
       at(t + 0.9, (on) => slots[k].classList.toggle('is-filled', on));
       tl.set(tr, { opacity: 0 }, t + 0.91);
@@ -188,8 +192,8 @@ function initStory() {
     /* 03 Forecast: matched rows become the Jan–Jun bars, then the line, then the range */
     const t3 = CH[2][0];
     if (cam) { tl.to(stage, { y: -cam, duration: 0.75, ease: 'power3.inOut' }, t3); tl.to([tray, match], { opacity: 0, duration: 0.3 }, t3); }
-    tl.to(empty, { opacity: 0.45, duration: 0.4 }, t3 + 1.5);
     const ghostLabel = $('text', empty);
+    tl.to($$('path, circle', empty), { opacity: 0.45, duration: 0.4 }, t3 + 1.5); // the line fades, its label stays readable
     at(t3 + 1.7, (on) => { ghostLabel.textContent = on ? 'Spreadsheet $4.95M · range $4.59–4.89M' : 'Spreadsheet: one number, $4.95M'; });
     tl.fromTo(legend, { opacity: 0 }, { opacity: 1, duration: 0.4, immediateRender: true }, t3 + 0.4);
     gsap.set(bars, { opacity: 0 });
@@ -237,7 +241,7 @@ function initStory() {
     tl.to([badge, capChip], { opacity: 0, duration: 0.25 }, t4 + 0.1);
     if (!wide) tl.to(legend, { opacity: 0, duration: 0.25 }, t4 + 0.1);
     const k4 = wide ? (innerHeight > 860 ? 1 : 0.9) : 0.66, H4 = chartcard.offsetHeight + 32; // chrome adds 26 + 6
-    tl.to(chartcard, { scale: k4, boxShadow: '0 30px 60px -36px rgba(15,17,19,.55)', duration: 0.7, ease: 'power3.inOut' }, t4 + 0.2);
+    tl.to(chartcard, { scale: k4, duration: 0.7, ease: 'power3.inOut' }, t4 + 0.2); // .is-page stacks the paper edges under it
     if (wide) tl.to(after, { y: -H4 * (1 - k4) + 4, duration: 0.7, ease: 'power3.inOut' }, t4 + 0.2);
     if (film.length && getComputedStyle(film[0].parentElement).display !== 'none') {
       tl.fromTo(film, { opacity: 0, y: 10, rotationX: -70 }, { opacity: 1, y: 0, rotationX: 0, duration: 0.35, stagger: 0.05, ease: 'power2.out', immediateRender: true, transformPerspective: 300 }, t4 + 0.5);
@@ -619,23 +623,12 @@ function initFeatures() {
    10. SECURITY: the access scopes tick in, the "can't" column strikes through
    ===================================================================== */
 function initSecurity() {
-  const rows = $$('[data-access-row]');
-  if (reduced || !rows.length) return;
-  const ticks = rows.map((r) => $('.a-tick', r)), xs = rows.map((r) => $$('.a-x', r)), nevers = rows.map((r) => $('.access_never', r));
-  [...ticks, ...xs.flat()].forEach((p) => p.setAttribute('pathLength', '1'));
-  gsap.set([...ticks, ...xs.flat()], { strokeDasharray: 1, strokeDashoffset: 1 });
-  gsap.set(nevers, { x: -6 });
+  const strikes = $$('.sec_cant s');
+  if (reduced || !strikes.length) return;
+  strikes.forEach((n) => n.style.setProperty('--strike', '0%'));
   ScrollTrigger.create({
-    trigger: rows[0].closest('table'), start: 'top 80%', once: true,
-    onEnter: () => {
-      const tl = gsap.timeline();
-      rows.forEach((r, i) => {
-        const t = i * 0.22;
-        tl.to(ticks[i], { strokeDashoffset: 0, duration: 0.4, ease: 'power2.out' }, t + 0.1);
-        tl.to(xs[i], { strokeDashoffset: 0, duration: 0.25, ease: 'power2.out', stagger: 0.1 }, t + 0.3);
-        tl.to(nevers[i], { x: 0, duration: 0.6, ease: 'power3.out' }, t + 0.3);
-      });
-    },
+    trigger: strikes[0].closest('p'), start: 'top 78%', once: true,
+    onEnter: () => strikes.forEach((n, i) => setTimeout(() => n.style.setProperty('--strike', '100%'), 300 + i * 260)),
   });
 }
 

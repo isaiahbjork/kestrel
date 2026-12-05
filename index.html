@@ -34,6 +34,23 @@
                 <svg class="button_arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
             </div>
           </div>
+
+          <!-- Board pack: the 14-page pack the workspace below writes. Each scenario redraws the pages it changes; the tour turns to page 6, then to the page that explains the scenario. -->
+          <figure class="pack" data-pack aria-labelledby="pack-cap">
+            <figcaption class="pack_head"><span class="pack_title" id="pack-cap">Board pack <span>· Q3 FY26</span></span><span class="pack_nav"><button type="button" class="pack_btn" data-pack-prev aria-label="Previous page" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg></button><b data-pack-where>Cover</b><button type="button" class="pack_btn" data-pack-next aria-label="Next page"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button></span></figcaption>
+            <div class="pack_stack" data-pack-stack aria-hidden="true">
+              <i class="pack_edge"></i><i class="pack_edge"></i><i class="pack_edge"></i>
+              <article class="pg is-cover" data-pg="cover">
+                <div class="pg_cover-top"><svg class="pg_mark" viewBox="0 0 28 30"><path d="M3 26 15 3v23z M18 26h-2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M18 9l7 17h-7z" fill="currentColor"/></svg><span>Halyard</span></div>
+                <p class="pg_cover-title">Board pack<br/><span>Q3 FY26</span></p>
+                <p class="pg_cover-meta">Meeting of the board · 14 October 2026</p>
+                <svg class="pg_cover-fan" viewBox="0 0 200 60" preserveAspectRatio="none"><path class="f-band" d="M0 52 L200 6 L200 40 Z"/><path class="f-line" d="M0 52 L200 24"/></svg>
+                <div class="pg_cover-foot"><span>Prepared by Finance in Kestrel</span><span>14 pages</span></div>
+              </article>
+            </div>
+            <p class="pack_note">The board pack it writes. Each scenario redraws the pages it changes.</p>
+            <p class="sr-only" aria-live="polite" data-pack-live></p>
+          </figure>
         </div>
 
         <figure class="hero_panel" data-hero aria-label="Kestrel forecast workspace for Halyard, flipping through five scenarios">
@@ -123,21 +140,38 @@
     </div>
   </section>
 
-  <!-- ============ STATEMENT (type only) ============ -->
+  <!-- ============ COVER: the statement, and the contents of the page below ============ -->
   <section class="section_statement" aria-label="Why a range">
     <div class="padding-global"><div class="container-large statement_wrap">
-      <p class="statement">Your board doesn't need one number. It needs a <em>range</em> it can trust, and the invoice behind every figure.</p>
-      <p class="statement_by">Why Kestrel forecasts in ranges</p>
+      <div class="page-head is-ink" aria-hidden="true"><span>Why a range</span><span class="page-head_mid">Kestrel · Revenue forecasting</span><span>1 / 8</span></div>
+      <div class="cover_grid">
+        <div class="cover_main">
+          <p class="statement">Your board doesn't need one number. It needs a <em>range</em> it can trust, and the invoice behind every figure.</p>
+          <p class="statement_by">Kestrel forecasts in ranges, and every range traces back to its invoices.</p>
+        </div>
+        <nav class="contents" aria-label="On this page">
+          <p class="contents_title">Contents</p>
+          <ol class="contents_list">
+            <li><a href="#follow"><span class="contents_n">§ 01</span><span class="contents_t">Follow one invoice</span><span class="contents_p">2</span></a></li>
+            <li><a href="#figures"><span class="contents_n">§ 02</span><span class="contents_t">Key figures</span><span class="contents_p">3</span></a></li>
+            <li><a href="#teams"><span class="contents_n">§ 03</span><span class="contents_t">Finance teams, in their words</span><span class="contents_p">4</span></a></li>
+            <li><a href="#inside"><span class="contents_n">§ 04</span><span class="contents_t">What's inside</span><span class="contents_p">5</span></a></li>
+            <li><a href="#integrations"><span class="contents_n">§ 05</span><span class="contents_t">Integrations</span><span class="contents_p">6</span></a></li>
+            <li><a href="#pricing"><span class="contents_n">§ 06</span><span class="contents_t">Pricing</span><span class="contents_p">7</span></a></li>
+            <li><a href="#security"><span class="contents_n">§ 07</span><span class="contents_t">Security</span><span class="contents_p">8</span></a></li>
+          </ol>
+        </nav>
+      </div>
     </div></div>
   </section>
 
   <!-- ============ STORY: one invoice, from four sources to the board slide ============ -->
-  <section class="section_story" aria-labelledby="story-heading" data-story>
+  <section class="section_story" id="follow" aria-labelledby="story-heading" data-story>
     <div class="story_pin" data-story-pin>
       <div class="padding-global">
         <div class="container-large">
           <div class="story_top">
-            <div class="story_caps" data-caps><div class="story_cap is-on" data-cap="0"><span class="story_kicker">Follow one invoice</span><h2 id="story-heading" class="story_cap-text">Month-end, without the spreadsheet relay.</h2></div><div class="story_cap" data-cap="1" aria-hidden="true"><span class="story_kicker">01 · Connect</span><p class="story_cap-text">Four sources, <span class="nowrap">read-only</span>, synced at 09:38.</p></div><div class="story_cap" data-cap="2" aria-hidden="true"><span class="story_kicker">02 · Reconcile</span><p class="story_cap-text">1,198 matched on their own. 6 need a look.</p></div><div class="story_cap" data-cap="3" aria-hidden="true"><span class="story_kicker">03 · Forecast</span><p class="story_cap-text">A range by cohort, not one hopeful number.</p></div><div class="story_cap" data-cap="4" aria-hidden="true"><span class="story_kicker">04 · Share</span><p class="story_cap-text">The board pack, in your template, by 09:41.</p></div></div>
+            <div class="story_caps" data-caps><div class="story_cap is-on" data-cap="0"><span class="story_kicker">§ 01 · Follow one invoice</span><h2 id="story-heading" class="story_cap-text">Month-end, without the spreadsheet relay.</h2></div><div class="story_cap" data-cap="1" aria-hidden="true"><span class="story_kicker">01 · Connect</span><p class="story_cap-text">Four sources, <span class="nowrap">read-only</span>, synced at 09:38.</p></div><div class="story_cap" data-cap="2" aria-hidden="true"><span class="story_kicker">02 · Reconcile</span><p class="story_cap-text">1,198 matched on their own. 6 need a look.</p></div><div class="story_cap" data-cap="3" aria-hidden="true"><span class="story_kicker">03 · Forecast</span><p class="story_cap-text">A range by cohort, not one hopeful number.</p></div><div class="story_cap" data-cap="4" aria-hidden="true"><span class="story_kicker">04 · Share</span><p class="story_cap-text">The board pack, in your template, by 09:41.</p></div></div>
             <p class="story_lede">Most finance teams forecast from four exports stitched together on a Sunday. Kestrel does the stitching on a schedule, and shows its work.</p>
           </div>
 
@@ -171,13 +205,13 @@
               <div class="stage_label"><span data-out-label>ARR forecast · FY26</span><span data-out-meta>Halyard</span></div>
               <div class="out" data-out>
                 <div class="chartcard" data-chartcard>
-                  <div class="pack_chrome" data-chrome aria-hidden="true"><span><svg class="kestrel-mark" viewBox="0 0 32 32"><path d="M2 12.5 10 9.5 16 15"/><path d="M16 15 21 7 29.5 4.5"/><path class="kestrel-mark_tail" d="M16 15 13.5 26.5"/></svg>Board pack · Q3 FY26</span><span>p.6</span></div>
+                  <div class="pack_chrome" data-chrome aria-hidden="true"><span><svg class="kestrel-mark" viewBox="0 0 32 32"><path d="M2 12.5 10 9.5 16 15"/><path d="M16 15 21 7 29.5 4.5"/><path class="kestrel-mark_tail" d="M16 15 13.5 26.5"/></svg>Board pack · Q3 FY26</span><span>p.6 / 14</span></div>
                   <svg class="sc" viewBox="0 0 440 268" data-sc aria-hidden="true"></svg>
                   <span class="sc_badge" data-badge>Dec $4.59–4.89M</span>
                   <div class="sc_legend" data-sc-legend aria-hidden="true"><span><i class="is-bar"></i>Matched revenue</span><span><i></i>Actual ARR</span><span><i class="is-rust"></i>Forecast</span><span><i class="is-band"></i>90% range</span><span class="sc_chip" data-cap-chip>+ capacity · 9 AEs</span></div>
                 </div>
                 <div class="out_after" data-after>
-                <ol class="film" data-film aria-hidden="true"><li class="film_page" data-film-page><i></i><i></i><i></i><span>1</span></li><li class="film_page" data-film-page><i></i><i></i><i></i><span>2</span></li><li class="film_page" data-film-page><i></i><i></i><i></i><span>3</span></li><li class="film_page" data-film-page><i></i><i></i><i></i><span>4</span></li><li class="film_page" data-film-page><i></i><i></i><i></i><span>5</span></li><li class="film_page is-six" data-film-page><i></i><i></i><i></i><span>6</span></li><li class="film_page" data-film-page><i></i><i></i><i></i><span>7</span></li><li class="film_page" data-film-page><i></i><i></i><i></i><span>8</span></li><li class="film_page" data-film-page><i></i><i></i><i></i><span>9</span></li><li class="film_page" data-film-page><i></i><i></i><i></i><span>10</span></li><li class="film_page" data-film-page><i></i><i></i><i></i><span>11</span></li><li class="film_page" data-film-page><i></i><i></i><i></i><span>12</span></li><li class="film_page" data-film-page><i></i><i></i><i></i><span>13</span></li><li class="film_page" data-film-page><i></i><i></i><i></i><span>14</span></li></ol>
+                
                 <div class="filetile" data-file>
                   <span class="filetile_icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4.5 2.5h7l4 4v11h-11z"/><path d="M11.5 2.5v4h4"/><path class="r" d="M7.5 11h5M7.5 14h3"/></svg></span>
                   <div><b>board-pack-q3-fy26.pdf</b><span>14 pages · exported 09:41 · your template</span></div>
@@ -200,11 +234,11 @@
   </section>
 
   <!-- ============ METRICS ============ -->
-  <section class="section_metrics" aria-labelledby="metrics-heading">
-    <h2 id="metrics-heading" class="sr-only">Results</h2>
+  <section class="section_metrics" id="figures" aria-labelledby="metrics-heading">
     <div class="padding-global">
       <div class="container-large">
-        
+        <div class="page-head" aria-hidden="true"><span>§ 02 · Key figures</span><span class="page-head_mid">Kestrel · Revenue forecasting</span><span>3 / 8</span></div>
+        <h2 id="metrics-heading" class="metrics_title">Key figures, <em>Growth plan</em>, 2026</h2>
         <div class="metrics_grid">
           <div class="metric">
             <div class="metric_value"><span class="metric_from" data-count="10">10</span><span class="metric_arrow" aria-hidden="true">→</span><span data-count="3" data-count-from="10">3</span></div>
@@ -229,20 +263,22 @@
   </section>
 
   <!-- ============ TESTIMONIAL ============ -->
-  <section class="section_testimonial" aria-labelledby="quote-heading">
+  <section class="section_testimonial" id="teams" aria-labelledby="quote-heading">
     <div class="padding-global padding-section-large">
       <div class="container-large">
-        <h2 id="quote-heading" class="sr-only">What customers say</h2>
+        <div class="page-head" aria-hidden="true"><span>§ 03 · Finance teams</span><span class="page-head_mid">Kestrel · Revenue forecasting</span><span>4 / 8</span></div>
+        <h2 id="quote-heading" class="sr-only">Finance teams, in their words</h2>
         <div class="testimonial_main">
           <figure class="testimonial_quote" data-reveal>
-            
+            <p class="letter_to">To the board of Halyard, after two quarters on Kestrel</p>
             <blockquote>Our forecast used to be off by eleven percent, and the board knew it. Two quarters on Kestrel and we're inside two. The meeting is about the plan now, not the spreadsheet.</blockquote>
             <figcaption class="testimonial_cite">
-              <span class="testimonial_avatar" aria-hidden="true"><svg viewBox="0 0 28 30"><path d="M3 26 15 3v23z M18 26h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M18 9l7 17h-7z" fill="currentColor"/></svg></span>
+              <span class="letter_sign" aria-hidden="true"><svg viewBox="0 0 28 30"><path d="M3 26 15 3v23z M18 26h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M18 9l7 17h-7z" fill="currentColor"/></svg></span>
               <div><b>Dana Okafor</b><span>CFO, Halyard · logistics software, $4.1M&nbsp;ARR</span></div>
             </figcaption>
           </figure>
-          <aside class="proof-card" aria-label="Halyard results" data-reveal>
+          <aside class="proof-card" aria-label="Exhibit A: Halyard results" data-reveal>
+            <p class="proof-card_exhibit">Exhibit A · Halyard, FY25 → FY26</p>
             <svg class="proof-card_logo" viewBox="0 0 132 30" role="img" aria-label="Halyard"><path d="M3 26 15 3v23z M18 26h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M18 9l7 17h-7z" fill="currentColor"/><text x="33" y="22" font-family="Inter Tight" font-weight="650" font-size="21" letter-spacing="-0.6" fill="currentColor">Halyard</text></svg>
             <div class="proof-card_row"><span>90-day forecast error</span><b><span class="text-color-graphite">11.0%</span> → <span class="text-color-rust">1.8%</span></b></div>
             <div class="proof-card_row"><span>Days to close</span><b>11 → 2</b></div>
@@ -258,7 +294,7 @@
 
         <div class="quotes" data-quotes>
           <div class="quotes_head">
-            <h3 class="heading-style-h4">Three more finance teams, in their words</h3>
+            <h3 class="quotes_title">Three more finance teams, <em>in their words</em></h3>
             <div class="quotes_controls">
               <span class="quotes_count" aria-hidden="true"><b data-quotes-index>01</b> / 03</span>
               <button type="button" class="icon-button" data-quotes-prev aria-label="Previous quote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
@@ -298,13 +334,13 @@
   </section>
 
   <!-- ============ FEATURES ============ -->
-  <section class="section_features" aria-labelledby="features-heading">
-    <div class="padding-global padding-section-medium" style="padding-top:0">
+  <section class="section_features" id="inside" aria-labelledby="features-heading">
+    <div class="padding-global padding-section-medium">
       <div class="container-large">
+        <div class="page-head" aria-hidden="true"><span>§ 04 · What's inside</span><span class="page-head_mid">Kestrel · Revenue forecasting</span><span>5 / 8</span></div>
         <div class="features_layout">
           <div class="features_intro">
-            <div class="eyebrow-row text-style-eyebrow">What's inside</div>
-            <h2 id="features-heading" class="heading-style-h2">Built for the people who sign the numbers.</h2>
+            <h2 id="features-heading" class="heading-style-h2">Built for the people who <em>sign</em> the numbers.</h2>
             <p class="text-size-large">Six things finance teams open every week. None of them need a data team, and all of them export.</p>
             <div style="margin-top:32px"><a href="%BASE%product/" class="text-link"><span>Tour the product</span>
               <svg class="button_arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></div>
@@ -324,7 +360,7 @@
   <text class="vg-t vg-rt" data-val x="300" y="62" text-anchor="end">$4.99M</text>
   <text class="vg-t" x="150" y="162" text-anchor="middle">TODAY</text>
 </svg></div>
-              <div class="feature_meta">Scenarios</div><h3 class="heading-style-h4">Plans you can say out loud</h3><p>Type "hire 4 AEs in Q3" or "lose our largest account". Kestrel builds the scenario from your own drivers and shows how the range moves.</p>
+              <div class="feature_meta"><span>Fig. 4.1</span>Scenarios</div><h3 class="heading-style-h4">Plans you can say out loud</h3><p>Type "hire 4 AEs in Q3" or "lose our largest account". Kestrel builds the scenario from your own drivers and shows how the range moves.</p>
             </li>
             <li class="feature" data-feature>
               <div class="feature_screen"><svg class="vg" viewBox="0 0 320 168" aria-hidden="true" data-vg="cohort">
@@ -364,7 +400,7 @@
   <rect class="vg-ring" data-ring x="54" y="52" width="184" height="24" rx="5"/>
   <g data-flag><rect class="vg-chip is-ink" x="214" y="140" width="96" height="20" rx="4"/><text class="vg-t vg-paper" x="262" y="153.5" text-anchor="middle">NRR 91% ↓</text></g>
   </svg></div>
-              <div class="feature_meta">Retention</div><h3 class="heading-style-h4">Churn by cohort, not on average</h3><p>See which signing quarter is renewing and which is quietly shrinking. Net revenue retention per cohort, updated every night.</p>
+              <div class="feature_meta"><span>Fig. 4.2</span>Retention</div><h3 class="heading-style-h4">Churn by cohort, not on average</h3><p>See which signing quarter is renewing and which is quietly shrinking. Net revenue retention per cohort, updated every night.</p>
             </li>
             <li class="feature" data-feature>
               <div class="feature_screen"><svg class="vg" viewBox="0 0 320 168" aria-hidden="true" data-vg="cash">
@@ -386,7 +422,7 @@
   
   <text class="vg-t" x="10" y="160">Matched <tspan class="vg-ink" data-n>3</tspan> / 3 today</text>
   </svg></div>
-              <div class="feature_meta">Cash</div><h3 class="heading-style-h4">Every invoice matched to the bank</h3><p>Billing says it was paid. The bank agrees, or Kestrel tells you which 6 of 1,204 need a look, with the likely match already suggested.</p>
+              <div class="feature_meta"><span>Fig. 4.3</span>Cash</div><h3 class="heading-style-h4">Every invoice matched to the bank</h3><p>Billing says it was paid. The bank agrees, or Kestrel tells you which 6 of 1,204 need a look, with the likely match already suggested.</p>
             </li>
             <li class="feature" data-feature>
               <div class="feature_screen"><svg class="vg" viewBox="0 0 320 168" aria-hidden="true" data-vg="pack">
@@ -405,7 +441,7 @@
   <g data-src2><rect class="vg-chip" x="226" y="70" width="88" height="24" rx="5"/><text class="vg-t" x="234" y="85.5">row 214 ↗</text></g>
   <path class="vg-cursor" data-cursor d="M0 0 L0 13 L3.6 9.6 L6.4 15.4 L8.6 14.4 L5.8 8.8 L10.6 8.6 Z" transform="translate(250 140)"/>
   </svg></div>
-              <div class="feature_meta">Board packs</div><h3 class="heading-style-h4">Your template, filled in for you</h3><p>Upload last quarter's deck once. Every quarter after, Kestrel fills the same 14 pages, and each figure links to its source row.</p>
+              <div class="feature_meta"><span>Fig. 4.4</span>Board packs</div><h3 class="heading-style-h4">Your template, filled in for you</h3><p>Upload last quarter's deck once. Every quarter after, Kestrel fills the same 14 pages, and each figure links to its source row.</p>
             </li>
             <li class="feature" data-feature>
               <div class="feature_screen"><svg class="vg" viewBox="0 0 320 168" aria-hidden="true" data-vg="variance">
@@ -418,7 +454,7 @@
   <circle class="vg-pulse" data-pulse cx="302" cy="40" r="4"/>
   <g data-note><rect class="vg-chip is-ink" x="118" y="8" width="172" height="24" rx="5"/><text class="vg-t vg-paper" x="130" y="23.5">SEP +4.2% · 3 line items</text></g>
 </svg></div>
-              <div class="feature_meta">Variance</div><h3 class="heading-style-h4">Told the day actuals drift</h3><p>Set a tolerance, say 3%. When a month moves outside it, the owner gets a note with the three line items that caused it.</p>
+              <div class="feature_meta"><span>Fig. 4.5</span>Variance</div><h3 class="heading-style-h4">Told the day actuals drift</h3><p>Set a tolerance, say 3%. When a month moves outside it, the owner gets a note with the three line items that caused it.</p>
             </li>
             <li class="feature" data-feature>
               <div class="feature_screen"><svg class="vg" viewBox="0 0 320 168" aria-hidden="true" data-vg="audit">
@@ -429,7 +465,7 @@
   <g data-node><circle class="vg-node" cx="24" cy="102" r="4.5"/><rect class="vg-row" x="42" y="88" width="268" height="28" rx="5"/><text class="vg-t vg-ink" x="54" y="105.5">Invoice</text><text class="vg-t" x="298" y="105.5" text-anchor="end">INV-20431 · $96,000</text></g>
   <g data-node><circle class="vg-node" cx="24" cy="140" r="4.5"/><rect class="vg-row" x="42" y="126" width="268" height="28" rx="5"/><text class="vg-t vg-ink" x="54" y="143.5">Bank line</text><text class="vg-t" x="298" y="143.5" text-anchor="end">••0912 · 14 Sep</text></g>
   </svg></div>
-              <div class="feature_meta">Audit trail</div><h3 class="heading-style-h4">Click any number, see where it came from</h3><p>From the board slide to the forecast to the invoice and the bank line. Your auditors get read-only seats at no charge.</p>
+              <div class="feature_meta"><span>Fig. 4.6</span>Audit trail</div><h3 class="heading-style-h4">Click any number, see where it came from</h3><p>From the board slide to the forecast to the invoice and the bank line. Your auditors get read-only seats at no charge.</p>
             </li>
           </ul>
         </div>
@@ -438,20 +474,16 @@
   </section>
 
   <!-- ============ INTEGRATIONS: the connections register ============ -->
-  <section class="section_integrations" aria-labelledby="integrations-heading">
+  <section class="section_integrations" id="integrations" aria-labelledby="integrations-heading">
     <div class="padding-global padding-section-large integrations_pad">
       <div class="container-large">
+        <div class="page-head is-ink" aria-hidden="true"><span>§ 05 · Integrations</span><span class="page-head_mid">Kestrel · Revenue forecasting</span><span>6 / 8</span></div>
         <div class="integrations_head">
           <div>
-            
-            <div class="eyebrow-row text-style-eyebrow">Integrations</div>
-            <h2 id="integrations-heading" class="heading-style-h2">Reads from the systems you already close in.</h2>
+            <h2 id="integrations-heading" class="heading-style-h2">Reads from the systems you <em>already</em> close in.</h2>
+            <p class="int_sentence">Twelve connections, 11,400 banks by direct feed, and never more than an hour between syncs.</p>
           </div>
-          <dl class="int_figs">
-            <div><dt>connections</dt><dd>12</dd></div>
-            <div><dt>banks, by direct feed</dt><dd>11,400</dd></div>
-            <div><dt>between syncs, at most</dt><dd>1<small>hr</small></dd></div>
-          </dl>
+          <p class="int_margin">Read-only by default. What each scope allows, and what it never does, is on page 8.</p>
         </div>
         <div class="reg" data-reg>
           <div class="reg_bar">
@@ -467,82 +499,65 @@
           <ul class="reg_grid" role="list" data-reg-list><li class="conn" data-kind="in"><span class="conn_icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4.5 2.5h7l4 4v11h-11z"/><path d="M11.5 2.5v4h4"/><path class="r" d="M7.5 11h5M7.5 14h3"/></svg></span><b class="conn_name">Billing</b><span class="conn_dir"><i aria-hidden="true"></i>Reads</span><span class="conn_what">Invoices, payments and credit notes</span><code class="conn_scope">invoices:read</code><span class="conn_when">hourly</span></li><li class="conn" data-kind="in"><span class="conn_icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M3 4.5h14M5 8.5h10M7 12.5h6"/><path class="r" d="M9 16.5h2"/></svg></span><b class="conn_name">CRM</b><span class="conn_dir"><i aria-hidden="true"></i>Reads</span><span class="conn_what">Deals, stages, owners and close dates</span><code class="conn_scope">crm.objects.deals.read</code><span class="conn_when">hourly</span></li><li class="conn" data-kind="in"><span class="conn_icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M3 7.5 10 3l7 4.5z"/><path d="M5 10v5M8.3 10v5M11.7 10v5M15 10v5"/><path class="r" d="M3 17.5h14"/></svg></span><b class="conn_name">Bank feeds</b><span class="conn_dir"><i aria-hidden="true"></i>Reads</span><span class="conn_what">Balances and transactions, 11,400 banks</span><code class="conn_scope">transactions:read</code><span class="conn_when">hourly</span></li><li class="conn" data-kind="in"><span class="conn_icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 3.5h12v13H4z"/><path d="M10 3.5v13"/><path class="r" d="M6 7h2M12 7h2M12 10h2"/></svg></span><b class="conn_name">General ledger</b><span class="conn_dir"><i aria-hidden="true"></i>Reads</span><span class="conn_what">Journals and your chart of accounts</span><code class="conn_scope">accounting.journals.read</code><span class="conn_when">nightly</span></li><li class="conn" data-kind="in"><span class="conn_icon" aria-hidden="true"><svg viewBox="0 0 20 20"><circle cx="8" cy="6.5" r="3"/><path d="M2.5 17c0-3.2 2.5-5.5 5.5-5.5 1.3 0 2.5.4 3.4 1.1"/><circle class="r" cx="14.5" cy="14.5" r="3"/></svg></span><b class="conn_name">Payroll</b><span class="conn_dir"><i aria-hidden="true"></i>Reads</span><span class="conn_what">Cost totals by team, never by person</span><code class="conn_scope">payroll.summary:read</code><span class="conn_when">each pay run</span></li><li class="conn" data-kind="in"><span class="conn_icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M3 16.5v-9l7-4 7 4v9z"/><path d="M8 16.5v-5h4v5"/><path class="r" d="M3 16.5h14"/></svg></span><b class="conn_name">HRIS</b><span class="conn_dir"><i aria-hidden="true"></i>Reads</span><span class="conn_what">Headcount, start dates and teams</span><code class="conn_scope">employees.directory:read</code><span class="conn_when">nightly</span></li><li class="conn" data-kind="out"><span class="conn_icon" aria-hidden="true"><svg viewBox="0 0 20 20"><ellipse cx="10" cy="5" rx="6.5" ry="2.5"/><path d="M3.5 5v10c0 1.4 2.9 2.5 6.5 2.5s6.5-1.1 6.5-2.5V5"/><path class="r" d="M3.5 10c0 1.4 2.9 2.5 6.5 2.5s6.5-1.1 6.5-2.5"/></svg></span><b class="conn_name">Warehouse</b><span class="conn_dir"><i aria-hidden="true"></i>Sends</span><span class="conn_what">Forecast tables, in a schema you own</span><code class="conn_scope">schema kestrel_out</code><span class="conn_when">nightly</span></li><li class="conn" data-kind="out"><span class="conn_icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M3 3.5h14v13H3zM3 8h14M8 3.5v13"/><path class="r" d="M10.5 12.5h4"/></svg></span><b class="conn_name">Sheets</b><span class="conn_dir"><i aria-hidden="true"></i>Sends</span><span class="conn_what">Live ranges that refresh when opened</span><code class="conn_scope">=KESTREL(&quot;arr&quot;,&quot;FY26&quot;)</code><span class="conn_when">on open</span></li><li class="conn" data-kind="out"><span class="conn_icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M3 4h14v9H8l-5 3.5z"/><path class="r" d="M6.5 8.5h7"/></svg></span><b class="conn_name">Team chat</b><span class="conn_dir"><i aria-hidden="true"></i>Sends</span><span class="conn_what">Variance notes, to one channel you pick</span><code class="conn_scope">#finance-close</code><span class="conn_when">as it happens</span></li><li class="conn" data-kind="out"><span class="conn_icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M2.5 5h15v10h-15z"/><path class="r" d="M2.5 5.5 10 11l7.5-5.5"/></svg></span><b class="conn_name">Email</b><span class="conn_dir"><i aria-hidden="true"></i>Sends</span><span class="conn_what">A Monday digest for your directors</span><code class="conn_scope">digest · Mon 08:00</code><span class="conn_when">weekly</span></li><li class="conn" data-kind="access"><span class="conn_icon" aria-hidden="true"><svg viewBox="0 0 20 20"><circle cx="7" cy="10" r="3.5"/><path d="M10.5 10h7M15.5 10v3"/><path class="r" d="M7 10h.01"/></svg></span><b class="conn_name">SSO + SCIM</b><span class="conn_dir"><i aria-hidden="true"></i>Access</span><span class="conn_what">Okta, Entra ID or Google sign-in</span><code class="conn_scope">SAML 2.0 · SCIM 2.0</code><span class="conn_when">on change</span></li><li class="conn" data-kind="access"><span class="conn_icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M6.5 5.5 2 10l4.5 4.5M13.5 5.5 18 10l-4.5 4.5"/><path class="r" d="M11.5 3.5l-3 13"/></svg></span><b class="conn_name">API</b><span class="conn_dir"><i aria-hidden="true"></i>Access</span><span class="conn_what">REST and webhooks, for everything above</span><code class="conn_scope">GET /v1/forecasts</code><span class="conn_when">on request</span></li></ul>
           <p class="sr-only" aria-live="polite" data-reg-live></p>
         </div>
-        <p class="fig-caption"><span>Fig. 2</span> The connections register. Every source is read-only, at the narrowest scope the tool offers. Nothing to upload, nothing to migrate.</p>
+        <p class="fig-caption"><span>Fig. 5</span> The connections register. Every source is read-only, at the narrowest scope the tool offers. Nothing to upload, nothing to migrate.</p>
       </div>
     </div>
   </section>
 
-  <!-- ============ PRICING ============ -->
+  <!-- ============ PRICING: a term sheet ============ -->
   <section class="section_pricing" id="pricing" aria-labelledby="pricing-heading">
     <div class="padding-global padding-section-medium">
       <div class="container-large">
-        <div class="pricing_head">
-          <div>
-            
-            <div class="eyebrow-row text-style-eyebrow">Pricing</div>
-            <h2 id="pricing-heading" class="heading-style-h2">Priced per company,<br/>not per seat.</h2>
-          </div>
-          <p class="pricing_lede">Invite the whole finance team, your directors and your auditors. The price only changes when your company does.</p>
-          <table class="seats">
-            <caption>Seats at Halyard</caption>
-            <tbody>
-              <tr><th scope="row">Finance team</th><td>3</td></tr>
-              <tr><th scope="row">Directors</th><td>6</td></tr>
-              <tr><th scope="row">Auditors</th><td>2</td></tr>
-            </tbody>
-            <tfoot><tr><th scope="row">Charged for seats</th><td>$0</td></tr></tfoot>
-          </table>
+        <div class="page-head" aria-hidden="true"><span>§ 06 · Pricing</span><span class="page-head_mid">Kestrel · Revenue forecasting</span><span>7 / 8</span></div>
+        <div class="terms_head">
+          <h2 id="pricing-heading" class="heading-style-h2">Priced per company, <em>not</em> per seat.</h2>
+          <p class="terms_margin">At Halyard, three people in finance, six directors and two auditors all sign in. Seats charged: <b>$0</b>.</p>
         </div>
-        <div class="price_strip">
-          <ul class="price_lines" role="list">
-            <li><b>Starter</b><span>One entity, up to $5M ARR</span><em>$600<small> / mo</small></em></li>
-            <li><b>Growth</b><span>Several entities or currencies, up to $50M ARR</span><em>$1,440<small> / mo</small></em></li>
-            <li><b>Scale</b><span>Consolidation and pre-IPO reporting</span><em><small>from </small>$3,200<small> / mo</small></em></li>
-          </ul>
-          <div class="price_side">
-            <p>Billed annually. Unlimited seats on every plan, auditors included.</p>
-            <a href="%BASE%pricing/" class="button">See pricing
-              <svg class="button_arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
-          </div>
+        <ul class="terms" role="list">
+          <li class="term"><span class="term_name">Starter</span><span class="term_price">$600</span><span class="term_per">per month, billed annually</span><span class="term_for">One entity, up to $5M ARR.</span></li>
+          <li class="term is-featured"><span class="term_name">Growth <i>Most teams</i></span><span class="term_price">$1,440</span><span class="term_per">per month, billed annually</span><span class="term_for">Several entities or currencies, reported side by side, up to $50M ARR.</span></li>
+          <li class="term"><span class="term_name">Scale</span><span class="term_price"><small>from</small>$3,200</span><span class="term_per">per month, billed annually</span><span class="term_for">Consolidation across entities, and pre-IPO reporting.</span></li>
+        </ul>
+        <div class="terms_foot">
+          <p>Unlimited seats on every plan, and free read-only seats for your auditors from Growth up. The price changes only when your company does.</p>
+          <a href="%BASE%pricing/" class="button">See pricing
+            <svg class="button_arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
         </div>
-        <div class="faq_short">
-          <h3 class="heading-style-h4">Asked before the first call</h3>
-          <div class="faq" id="faq">
-            <details><summary>Do you need write access to our systems?</summary><p>No. Every connection is read-only, and we ask for the narrowest scope each tool offers. Kestrel can't send an invoice, move money or edit a deal.</p></details>
-            <details><summary>Our data is messy. Is that a problem?</summary><p>It's the normal case. Onboarding includes a reconciliation pass with a Kestrel finance lead, who maps your chart of accounts and flags what doesn't tie out before your first forecast.</p></details>
-            <details><summary>How long until the first forecast?</summary><p>Most teams see a first forecast the same day they connect. A board-ready one, checked against last quarter's actuals, usually takes a week.</p></details>
-          </div>
+        <div class="notes" id="faq">
+          <h3 class="notes_title">Asked before the first call</h3>
+          <dl class="notes_list">
+            <div class="note"><dt><span>Note 1</span>Do you need write access to our systems?</dt><dd>No. Every connection is read-only, and we ask for the narrowest scope each tool offers. Kestrel can't send an invoice, move money or edit a deal.</dd></div>
+            <div class="note"><dt><span>Note 2</span>Our data is messy. Is that a problem?</dt><dd>It's the normal case. Onboarding includes a reconciliation pass with a Kestrel finance lead, who maps your chart of accounts and flags what doesn't tie out before your first forecast.</dd></div>
+            <div class="note"><dt><span>Note 3</span>How long until the first forecast?</dt><dd>A first forecast takes a median of 47 minutes from the first read-only connection. A board-ready one, checked against last quarter's actuals, usually takes a week.</dd></div>
+          </dl>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ============ SECURITY ============ -->
+  <!-- ============ SECURITY: what it can and can't do, as one paragraph with its scopes as footnotes ============ -->
   <section class="section_security" id="security" aria-labelledby="security-heading">
     <div class="padding-global padding-section-large">
       <div class="container-large">
-        <div class="security_layout">
-          <div class="security_copy">
-            
-            <div class="eyebrow-row text-style-eyebrow">Security</div>
-            <h2 id="security-heading" class="heading-style-h2">It can read your numbers. It can't touch them.</h2>
-            <p class="text-size-large">Every connection uses the narrowest read-only scope the tool offers. This is the whole list of what that means, in plain text.</p>
-            <div class="security_links">
-              <a href="%BASE%demo/?topic=soc2" class="text-link"><span>Request the SOC 2 report</span>
-                <svg class="button_arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
-            </div>
+        <div class="page-head" aria-hidden="true"><span>§ 07 · Security</span><span class="page-head_mid">Kestrel · Revenue forecasting</span><span>8 / 8</span></div>
+        <div class="sec_grid">
+          <div class="sec_side">
+            <h2 id="security-heading" class="heading-style-h2">It can read your numbers. It <em>can't</em> touch them.</h2>
+            <p class="sec_lede">Every connection uses the narrowest read-only scope the tool offers. This is the whole list of what that means.</p>
+            <a href="%BASE%demo/?topic=soc2" class="text-link"><span>Request the SOC 2 report</span>
+              <svg class="button_arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
           </div>
-          <div class="access" data-access>
-            <div class="access_head"><span>Access scopes</span><span class="access_live"><i></i>Read-only on 4 of 4</span></div>
-            <table class="access_table">
-              <caption class="sr-only">What Kestrel can and cannot do in each connected system</caption>
-              <thead><tr><th scope="col">System</th><th scope="col">Kestrel can</th><th scope="col">Never</th></tr></thead>
-              <tbody><tr data-access-row><th scope="row">Billing</th><td class="is-can"><span><svg viewBox="0 0 16 16" aria-hidden="true"><path class="a-tick" d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg><span>Read invoices and payments<code class="access_scope">invoices:read</code></span></span></td><td class="is-cant"><span><svg viewBox="0 0 16 16" aria-hidden="true"><path class="a-x" d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg><span><span class="access_never">Create, edit or send an invoice</span></span></span></td></tr><tr data-access-row><th scope="row">Bank</th><td class="is-can"><span><svg viewBox="0 0 16 16" aria-hidden="true"><path class="a-tick" d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg><span>Read balances and transactions<code class="access_scope">transactions:read</code></span></span></td><td class="is-cant"><span><svg viewBox="0 0 16 16" aria-hidden="true"><path class="a-x" d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg><span><span class="access_never">Move money or add a payee</span></span></span></td></tr><tr data-access-row><th scope="row">CRM</th><td class="is-can"><span><svg viewBox="0 0 16 16" aria-hidden="true"><path class="a-tick" d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg><span>Read deals, stages and owners<code class="access_scope">crm.objects.deals.read</code></span></span></td><td class="is-cant"><span><svg viewBox="0 0 16 16" aria-hidden="true"><path class="a-x" d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg><span><span class="access_never">Edit a deal or contact</span></span></span></td></tr><tr data-access-row><th scope="row">Payroll</th><td class="is-can"><span><svg viewBox="0 0 16 16" aria-hidden="true"><path class="a-tick" d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg><span>Read cost totals by team<code class="access_scope">payroll.summary:read</code></span></span></td><td class="is-cant"><span><svg viewBox="0 0 16 16" aria-hidden="true"><path class="a-x" d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg><span><span class="access_never">Read anyone's individual pay</span></span></span></td></tr></tbody>
-            </table>
-            <p class="fig-caption access_caption"><span>Fig. 3</span> Access scopes as granted inside each tool, Halyard workspace.</p>
+          <div class="sec_body">
+            <p class="sec_prose" data-sec-prose>Kestrel can read invoices<a href="#scope-1" class="fnref" aria-label="Footnote 1">1</a>, balances<a href="#scope-2" class="fnref" aria-label="Footnote 2">2</a>, deals<a href="#scope-3" class="fnref" aria-label="Footnote 3">3</a> and payroll totals<a href="#scope-4" class="fnref" aria-label="Footnote 4">4</a>. <span class="sec_cant">It cannot <s>send an invoice</s>, <s>move money</s>, <s>edit a deal</s> or <s>see anyone's pay</s>.</span></p>
+            <ol class="sec_notes">
+              <li id="scope-1"><span>1</span><p>Billing, read-only: invoices and payments. <code>invoices:read</code></p></li>
+              <li id="scope-2"><span>2</span><p>Bank, read-only: balances and transactions. <code>transactions:read</code></p></li>
+              <li id="scope-3"><span>3</span><p>CRM, read-only: deals, stages and owners. <code>crm.objects.deals.read</code></p></li>
+              <li id="scope-4"><span>4</span><p>Payroll, read-only: cost totals by team, never one person's pay. <code>payroll.summary:read</code></p></li>
+            </ol>
           </div>
         </div>
-        <ul class="sec-proofs" role="list"><li class="sec-proof"><span class="sec-proof_icon"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5 4 5v4.5c0 3.8 2.6 7 6 8 3.4-1 6-4.2 6-8V5z"/><path class="r" d="M7.3 10l1.9 1.9 3.6-3.9"/></svg></span><b>SOC 2 Type II</b><p>Audited every 12 months. Report under NDA, same day.</p></li><li class="sec-proof"><span class="sec-proof_icon"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 9h10v8.5H5z"/><path d="M7.5 9V6.5a2.5 2.5 0 0 1 5 0V9"/><path class="r" d="M10 12.5v2"/></svg></span><b>Encrypted</b><p>AES-256 at rest, TLS 1.3 in transit, keys rotated every 90 days.</p></li><li class="sec-proof"><span class="sec-proof_icon"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="7" cy="10" r="3.5"/><path d="M10.5 10h7M15.5 10v3"/><path class="r" d="M13 10v2"/></svg></span><b>SSO + SCIM</b><p>Okta, Entra ID and Google. Leavers lose access when HR says so.</p></li><li class="sec-proof"><span class="sec-proof_icon"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15M10 2.5c2.2 2.2 2.2 12.8 0 15M10 2.5c-2.2 2.2-2.2 12.8 0 15"/><circle class="rf" cx="13.5" cy="6.5" r="1.6"/></svg></span><b>Your region</b><p>Data stays in the US or the EU, your choice, per entity.</p></li></ul>
+        <ul class="sec-proofs" role="list"><li class="sec-proof"><span class="sec-proof_icon"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5 4 5v4.5c0 3.8 2.6 7 6 8 3.4-1 6-4.2 6-8V5z"/><path class="r" d="M7.3 10l1.9 1.9 3.6-3.9"/></svg></span><b>SOC 2 Type II</b><p>Audited every 12 months. Report under NDA, same day.</p></li><li class="sec-proof"><span class="sec-proof_icon"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 9h10v8.5H5z"/><path d="M7.5 9V6.5a2.5 2.5 0 0 1 5 0V9"/><path class="r" d="M10 12.5v2"/></svg></span><b>Encrypted</b><p>AES-256 at rest, TLS 1.3 in transit, keys rotated every 90 days.</p></li><li class="sec-proof"><span class="sec-proof_icon"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="7" cy="10" r="3.5"/><path d="M10.5 10h7M15.5 10v3"/><path class="r" d="M13 10v2"/></svg></span><b>SSO + SCIM</b><p>Okta, Entra ID and Google. Leavers lose access when HR says so.</p></li><li class="sec-proof"><span class="sec-proof_icon"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15M10 2.5c2.2 2.2 2.2 12.8 0 15M10 2.5c-2.2 2.2-2.2 12.8 0 15"/><circle class="rf" cx="13.5" cy="6.5" r="1.6"/></svg></span><b>Your region</b><p>Data stays in the US by default. EU residency, per entity, on Scale.</p></li></ul>
       </div>
     </div>
   </section>
@@ -551,7 +566,7 @@
   <section class="section_cta" aria-labelledby="cta-heading" data-final-cta>
     <div class="cta_block">
       <svg class="cta_fan" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path class="cta_fan-band" d="M0 78 L1000 18 L1000 100 Z"/><path class="cta_fan-edge" d="M0 78 L1000 18"/><path class="cta_fan-line" d="M0 78 L1000 56"/></svg>
-      <h2 id="cta-heading">Close the quarter in three days.</h2>
+      <h2 id="cta-heading">Close the quarter in <em>three</em> days.</h2>
       <div class="cta_side">
         <p class="text-size-large">Bring last quarter's numbers. In 30 minutes a finance lead builds your forecast from a read-only sandbox, while you watch.</p>
         <a href="%BASE%demo/" class="button" data-magnetic>Book a demo

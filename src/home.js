@@ -176,6 +176,13 @@ async function initHero() {
 
   const valueSr = $('[data-fc-value-sr]', panel);
   let current = 'base';
+  // the board pack beside the title: its own chunk, loaded once the main thread is idle (the cover is static HTML)
+  let pack = null;
+  const packRoot = $('[data-pack]');
+  if (packRoot) (window.requestIdleCallback || ((cb) => setTimeout(cb, 300)))(() => import('./pack.js').then(({ createPack }) => {
+    pack = createPack(packRoot, { S: SCENARIOS, ACTUAL, PLAN, reduced, onInput: () => manual() });
+    if (current !== 'base') pack.show(current);
+  }), { timeout: 2000 });
 
   // Which rows moved is a property of the scenario chosen; the values themselves are drawn every frame from state
   function markDrivers(key) {
@@ -235,8 +242,9 @@ async function initHero() {
 
   function setReadout(key) { valueSr.textContent = fmt(SCENARIOS[key].f[5]); }
 
-  function select(key, { animate = !reduced, focus = false } = {}) {
+  function select(key, { animate = !reduced, focus = false, tour = false } = {}) {
     const i = ORDER.indexOf(key);
+    if (!tour) pack?.show(key); // a scenario picked by hand: the pack turns straight to its page 6
     tabs.forEach((t, j) => { const on = j === i; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
     if (focus) tabs[i].focus();
     idxOut.textContent = i + 1;
@@ -315,20 +323,27 @@ async function initHero() {
   function runBeat() {
     beatTl?.kill();
     if (beats >= MAX_BEATS) { // rest on Base after two loops
-      auto = false; select('base'); cmd.value = ''; caret(0); setPlayUi('replay'); tabs.forEach((t) => gsap.set($('.scn_prog i', t), { scaleX: 0 }));
+      auto = false; select('base', { tour: true }); pack?.rest(); cmd.value = ''; caret(0); setPlayUi('replay'); tabs.forEach((t) => gsap.set($('.scn_prog i', t), { scaleX: 0 }));
       return;
     }
     const key = ORDER[beatIdx % ORDER.length];
     tabs.forEach((t) => gsap.set($('.scn_prog i', t), { scaleX: 0 }));
     const first = !taught && key === 'base';
     const tl = gsap.timeline({ paused: !(inView && !hovering), onComplete: () => { beats++; beatIdx++; runBeat(); } });
-    tl.to(prog(key), { scaleX: 1, duration: first ? 2.9 : BEAT, ease: 'none' }, 0);
-    if (key !== current || beats > 0) {
+    const typed = key !== current || beats > 0;
+    const selAt = typed ? 0.15 + SCENARIOS[key].prompt.length * 0.024 : 0;
+    // the progress line belongs to the tab on screen: it starts when its scenario is selected, not while the prompt types
+    tl.fromTo(prog(key), { scaleX: 0 }, { scaleX: 1, duration: (first ? 2.9 : BEAT) - selAt, ease: 'none', immediateRender: false }, selAt);
+    if (typed) {
       tl.call(() => { cmd.value = ''; caret(0); }, null, 0);
       tl.add(typeInto(SCENARIOS[key].prompt), 0.05);
       tl.call(flashKey, null, 0.05 + SCENARIOS[key].prompt.length * 0.024 + 0.05);
-      tl.call(() => select(key), null, 0.15 + SCENARIOS[key].prompt.length * 0.024);
-    } else tl.call(() => select(key, { animate: false }), null, 0);
+      tl.call(() => select(key, { tour: true }), null, selAt);
+    } else tl.call(() => select(key, { animate: false, tour: true }), null, 0);
+    // the board pack follows the beat: a riffle to the cover between loops, page 6 at +1.5 s, the page that explains it at +2.7 s
+    if (key === 'base' && beats > 0) tl.call(() => pack?.riffle(), null, 0);
+    tl.call(() => pack?.beat(key, 1), null, first ? 1.3 : 1.5);
+    tl.call(() => pack?.beat(key, 2), null, first ? 2.5 : 2.7);
     // first loop only: one sweep of the crosshair across the forecast, to show the chart can be read
     if (!taught && key === 'base' && !phone.matches) {
       taught = true;
@@ -409,8 +424,8 @@ async function initHero() {
     if (m.length) {
       showSuggest(false); select(m[0]);
       const exact = q.toLowerCase() === SCENARIOS[m[0]].prompt.toLowerCase();
-      if (!exact) showHint(`Closest saved scenario: ${SCENARIOS[m[0]].label}`);
-      el.live.textContent = `${exact ? '' : `Closest saved scenario: ${SCENARIOS[m[0]].label}. `}${el.live.textContent}`;
+      if (!exact) showHint(`Closest of 5 saved scenarios: ${SCENARIOS[m[0]].label}`);
+      el.live.textContent = `${exact ? '' : `Closest of 5 saved scenarios: ${SCENARIOS[m[0]].label}. `}${el.live.textContent}`;
     }
     else showSuggest(true, q ? `Nothing modelled for “${q}”. Try one of these:` : 'Try one of these:');
   });

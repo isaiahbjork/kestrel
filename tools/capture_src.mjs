@@ -21,15 +21,17 @@ await run(1440, 900, 2, false, [
   ['d-hero-hire', async (p) => { await p.getByRole('tab', { name: /Hire 4 AEs/ }).click(); await p.waitForTimeout(900); await hover(p); }],
   ['d-story', toStory(0.97)],
   ['d-story2', toStory(0.4)],
-  ['d-testimonial', toSel('.section_testimonial', 40)],
+  ['d-cover', toSel('.section_statement', 0)],
+  ['d-testimonial', toSel('.section_testimonial', -36)],
   ['d-integrations', toSel('.section_integrations', 0)],
-  ['d-pricing', toSel('.section_pricing', 60)],
+  ['d-pricing', toSel('.section_pricing', -36)],
   ['d-features', toSel('.section_features', -60)],
 ]);
 await run(390, 844, 3, true, [
   ['m-hero', async () => {}],
   ['m-story', storyCard(10500)],
   ['m-chart', toSel('[data-hero]', -90)],
-  ['m-pricing', toSel('.price_strip', -110)],
+  ['m-pack', toSel('[data-pack]', -100)],
+  ['m-pricing', toSel('.terms', -110)],
 ]);
 await b.close();

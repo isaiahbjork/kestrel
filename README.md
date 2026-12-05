@@ -15,16 +15,27 @@ marketing site, built the way a Webflow export is structured so it ports 1:1 int
   rows when hiring); a lost renewal is drawn as a step down in September, not a curve. Two loops, then it rests on Base with Replay; pause button; hover pauses; any input stops it; swipe on phones.
   The command bar is real: plain words map to the closest scenario, anything else opens "try one of these". The first frame is
   static, pre-baked SVG, so LCP is the H1.
-- **Statement band:** after the logos, one full-width, type-only band on ink: "Your board doesn't need one number. It needs a
-  range it can trust, and the invoice behind every figure."
+- **Board pack (hero, round 4):** beside the title, the 14-page board pack the workspace writes, drawn as real pages
+  (cover, contents, summary, ARR forecast, variance, headcount, renewals and pricing, top accounts, retention, cash). The tour
+  drives it: 1.5 s into each beat the top sheet lifts on its top edge to page 6, redrawn for that scenario, then to the page
+  that explains it (Brightwater struck on Top accounts, four AEs on Headcount, Tidewell at risk on Renewals); between loops it
+  riffles six pages back to the cover. Click, arrow keys, swipe or the page buttons turn it by hand and stop the tour. Its bottom
+  edge tucks behind the workspace. Phones: one 2D fold per scenario; reduced motion: page 6, instant swaps. Own 5 KB chunk, idle-loaded.
+- **The board-report art direction (round 4):** sans is the product speaking (hero, UI, buttons), the serif (Newsreader Display)
+  is the report (every heading below the hero, statements, the letter, figures), mono is data and captions. Every section
+  below the hero is a page with a running head (§ number, title, folio of 8), and the tempo changes page to page.
+- **Cover:** after the logos, the statement on ink ("Your board doesn't need one number. It needs a range it can trust, and the
+  invoice behind every figure.") with the contents of the page beside it (§ 01–07, dot leaders, folios, anchors).
 - **Signature moment, "follow one invoice":** one timeline. Four sources connect read-only (skeleton rows until they do), the
   Brightwater invoice, deal and bank line travel into one matched row, the ledger fills (1,198 matched, 6 need a look), the matched
   rows narrow into the Jan–Jun bars, the actual line and the range replace last quarter's one-number spreadsheet line, payroll's
   capacity joins as a driver, the spreadsheet's single number stays as a ghost so you can see it sits outside the range, and the
-  chart becomes page 6 of a 14-page board pack that ends as a shared file. From 1100px it is pinned for 200vh in four discrete
+  chart becomes page 6 of a 14-page board pack (paper edges stack under it, folio p.6 / 14) that ends as a shared file. From 1100px it is pinned for 200vh in four discrete
   chapters: scroll picks the chapter and a timed transition plays it, so no half-finished frame is ever left on screen; captions
   and the chapter rail change together, once each result is on screen, and the layout fits 1280×720 laptops. Under 1100px it is a
   story card on a timer with a segmented progress bar, tap / swipe / hold, Replay after two loops (caption beside it on tablets).
+- **§ 02 Key figures:** three very large serif numerals with their footnotes. **§ 03 the letter:** Halyard's CFO quote set as a
+  letter with a hanging quote mark and a signature line, the results beside it as "Exhibit A".
 - **Customer-story switcher:** three cards in normal flow; only `flex-grow` springs, so the open card squeezes its neighbours and
   settles with one soft overshoot. Nothing is absolutely positioned, so no card ever slides behind or over another. The quote keeps its
   open width while a card squeezes (clipped, never reflowed). Autoplays with a progress line when side by side (pauses on hover/focus,
@@ -34,10 +45,12 @@ marketing site, built the way a Webflow export is structured so it ports 1:1 int
   frame and replays on hover.
 - **Integrations:** a connections register: twelve hairline cells, each with what is read or sent, its scope string and its sync
   cadence, filtered by All / Reads / Sends / Access without moving the page below.
-- **Pricing:** on Home, three plan lines, a "See pricing" link and three questions; the full hairline table (shared partial
+- **Pricing:** on Home, a term sheet: three prices as large serif numerals in one row, the seats at Halyard as a margin note,
+  the three first-call questions as open notes; the full hairline table (shared partial
   `partials/plans.html`), Monthly / Annually switch with rolling prices and the full FAQ live on /pricing/.
-- **Security:** an access-scopes table (what Kestrel can read, with the scope string, and what it never does), ticks and crosses drawn
-  in on enter, plus four plain proof points.
+- **Security:** one serif paragraph ("Kestrel can read invoices¹, balances², deals³ and payroll totals⁴. It cannot send an
+  invoice, move money, edit a deal or see anyone's pay.") whose footnotes are the exact read-only scopes; the four things it
+  cannot do are struck through in rust as the paragraph scrolls in. Four proof points as notes.
 - **Logo strip:** six invented customers, each with its own geometric monogram and letterforms (the same marks on /customers/),
   on one static row that closes on a hairline opening into a range.
 - Also: proof figures (metrics, prices, before/after) set in a serif figure face, figure captions (Fig. 1–3), small four-quarter
@@ -51,16 +64,17 @@ marketing site, built the way a Webflow export is structured so it ports 1:1 int
   Custom 24px icon set, 1.5px stroke.
 
 ## Quality
-| Lighthouse (live, GitHub Pages, 2026-12-04, round 3) | Perf | A11y | Best practices | SEO |
+| Lighthouse (live, GitHub Pages, 2026-12-05, round 4) | Perf | A11y | Best practices | SEO |
 |---|---|---|---|---|
-| Home, mobile (Moto G / slow 4G) | 98–100 | 100 | 100 | 100 |
+| Home, mobile (Moto G / slow 4G) | 97–100 | 100 | 100 | 100 |
 | Home, desktop | 100 | 100 | 100 | 100 |
 | Pricing, mobile | 100 | 100 | 100 | 100 |
 
-Final live build, three home-mobile runs: 98 (LCP 2.1 s), 99 (LCP 1.7 s, TBT 110 ms), 100 (LCP 1.7 s, TBT 30 ms), CLS 0 in all,
-measured with the machine under heavy load (load average 12–17). The LCP element is the H1.
-JS: 51 KB gzip shared (GSAP + ScrollTrigger + Lenis) + 7 KB hero, Flip 9 KB loaded after first paint, and the below-the-fold chunk
-(story, quotes, register, feature scenes, security) 11 KB gzip loaded on idle. CSS is inlined. Fonts: 4 WOFF2 files, only the
+Final live build, three home-mobile runs: 100 (LCP 1.2 s, TBT 30 ms), 99 (LCP 1.7 s, TBT 110 ms), 97 (LCP 2.2 s, TBT 110 ms),
+CLS 0 in all, measured with the machine under heavy load (load average 22–28); one earlier run today under load 30–40 scored 85
+(a single 455 ms task). The LCP element is the H1.
+JS: 51 KB gzip shared (GSAP + ScrollTrigger + Lenis) + 8 KB hero, the board pack 5 KB loaded on idle, Flip 9 KB loaded after first paint, and the below-the-fold chunk
+(story, quotes, register, feature scenes, security) 11 KB gzip loaded on idle. CSS is inlined. Fonts: 6 WOFF2 files (the display serif is one static 22 KB cut plus an italic, not preloaded), only the
 heading face preloaded, metric-matched fallbacks.
 
 Accessibility: landmarks, skip link, visible rust focus rings, keyboard paths for the chart, the scenario tab list (arrow keys), the
@@ -90,4 +104,4 @@ src/        styles.css (Client-First classes), main.js (site-wide), home.js, hom
 public/     fonts, favicon, grain tile
 ```
 
-Deliverables in this folder: `cover.png`, `shot-1..4.png`, `demo.mp4` (77 s), `upwork.md`. Credits in `CREDITS.md`.
+Deliverables in this folder: `cover.png`, `shot-1..4.png`, `demo.mp4` (84 s), `upwork.md`. Credits in `CREDITS.md`.
