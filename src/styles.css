@@ -46,7 +46,10 @@
 
 /* ---------- Base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: 96px; }
+html { -webkit-text-size-adjust: 100%; }
+/* The fixed nav offset lives on anchor targets, not on html: scroll-padding on the root makes the page jump
+   whenever focus lands on something near the top (tabbing through the nav, opening the menu). */
+section[id], :target, [id^="fn-"] { scroll-margin-top: 96px; }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 body {
@@ -68,7 +71,7 @@ button { font: inherit; color: inherit; }
 h1, h2, h3, h4, .button, .forecast-card_value, table, .text-style-mono { font-variant-numeric: tabular-nums; }
 h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.02em; line-height: 1.05; margin: 0; text-wrap: balance; }
 p { margin: 0; text-wrap: pretty; }
-.skip-link { position: absolute; left: 16px; top: -60px; z-index: 200; background: var(--ink); color: var(--paper); padding: 10px 16px; border-radius: 6px; text-decoration: none; }
+.skip-link { position: fixed; left: 16px; top: -60px; z-index: 200; background: var(--ink); color: var(--paper); padding: 10px 16px; border-radius: 6px; text-decoration: none; }
 .skip-link:focus { top: 12px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
