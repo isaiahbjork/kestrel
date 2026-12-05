@@ -101,7 +101,7 @@ function initStory() {
       const S0 = stage.getBoundingClientRect(), cs = getComputedStyle(stage);
       const frame = Math.round($('.stage_col.is-ledger', stage).getBoundingClientRect().bottom - S0.top + parseFloat(cs.paddingBottom));
       const scR = sc.getBoundingClientRect();
-      const rest = S0.bottom - tray.getBoundingClientRect().top - scR.height; // tray, label, card padding
+      const rest = S0.bottom - $('.stage_col.is-out', stage).getBoundingClientRect().top - scR.height; // label, card padding, legend
       const svgH = Math.max(scR.height, frame - parseFloat(cs.paddingTop) - rest);
       drawChart({ h: Math.min(420, Math.round((svgH / scR.width) * SC.w)), big: true });
       out.style.height = `${out.offsetHeight}px`; // the page header added in the last chapter must not push the file tile down

@@ -34,7 +34,7 @@ const SCENARIOS = {
   },
   lose: {
     label: 'Lose top account', prompt: 'lose our largest account',
-    f: [4.17, 4.23, 4.03, 4.11, 4.21, 4.33], b: [0.035, 0.06, 0.1, 0.12, 0.14, 0.16],
+    f: [4.17, 4.27, 4.00, 4.11, 4.21, 4.33], b: [0.035, 0.06, 0.1, 0.12, 0.14, 0.16], drop: 0.384, // Sep: $384k leaves at renewal
     d: { new: 0.42, exp: 0.3, churn: -0.47, price: 0 },
     acc: { title: 'Lost at Sep renewal', count: '1 of 412', rows: [['brightwater', '−$384k', 'down', 'strike'], ['kittering', '+$40k', 'up', 'dim'], ['fenwick', '+$22k', 'up', 'dim'], ['lowmoor', '+$18k', 'up', 'dim'], ['moss', '+$9k', 'up', 'dim'], ['sable', '−$30k', 'down', 'dim']] },
   },
@@ -141,17 +141,29 @@ async function initHero() {
 
   // animated chart state: f0..f5, b0..b5
   const state = {};
-  const load = (key) => { SCENARIOS[key].f.forEach((v, i) => (state[`f${i}`] = v)); SCENARIOS[key].b.forEach((v, i) => (state[`b${i}`] = v)); };
+  const load = (key) => { SCENARIOS[key].f.forEach((v, i) => (state[`f${i}`] = v)); SCENARIOS[key].b.forEach((v, i) => (state[`b${i}`] = v)); state.drop = SCENARIOS[key].drop || 0; };
   load('base');
   let active = null;
+  // A lost renewal is a step, not a curve: the series runs smooth up to September at its pre-loss value, drops
+  // straight down by the renewal's ARR, then runs smooth again. vals: Jun..Dec, September already net of the loss.
+  const tail = (d) => d.replace(/^M [-\d.]+ [-\d.]+/, '');
+  function stepped(vals) {
+    const P = vals.map((v, i) => [xAt(i + 5), yAt(v)]);
+    if (state.drop < 0.0005) return { fwd: smooth(P), rev: smooth([...P].reverse()) };
+    const pre = P.slice(0, 4); pre[3] = [P[3][0], yAt(vals[3] + state.drop)];
+    const post = P.slice(3), at = (p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
+    return {
+      fwd: `${smooth(pre)} L ${at(post[0])}${tail(smooth(post))}`,
+      rev: `${smooth([...post].reverse())} L ${at(pre[3])}${tail(smooth([...pre].reverse()))}`,
+    };
+  }
   function render() {
     const f = [ACTUAL[5], ...[0, 1, 2, 3, 4, 5].map((i) => state[`f${i}`])];
     const b = [0, ...[0, 1, 2, 3, 4, 5].map((i) => state[`b${i}`])];
-    const hiD = smooth(f.map((v, i) => [xAt(i + 5), yAt(v + b[i])]));
-    const lo = f.map((v, i) => [xAt(i + 5), yAt(v - b[i])]);
-    el.fc.setAttribute('d', smooth(f.map((v, i) => [xAt(i + 5), yAt(v)])));
-    el.hi.setAttribute('d', hiD); el.lo.setAttribute('d', smooth(lo));
-    el.band.setAttribute('d', `${hiD} L ${smooth([...lo].reverse()).slice(2)} Z`);
+    const hi = stepped(f.map((v, i) => v + b[i])), lo = stepped(f.map((v, i) => v - b[i]));
+    el.fc.setAttribute('d', stepped(f).fwd);
+    el.hi.setAttribute('d', hi.fwd); el.lo.setAttribute('d', lo.fwd);
+    el.band.setAttribute('d', `${hi.fwd} L ${lo.rev.slice(2)} Z`);
     const nx = xAt(8), ny = yAt(state.f2);
     note.setAttribute('transform', `translate(${nx.toFixed(1)} ${ny.toFixed(1)})`);
     if (active != null) placeCross(active, false);
@@ -234,6 +246,7 @@ async function initHero() {
     const target = {};
     SCENARIOS[key].f.forEach((v, k) => (target[`f${k}`] = v));
     SCENARIOS[key].b.forEach((v, k) => (target[`b${k}`] = v));
+    target.drop = SCENARIOS[key].drop || 0;
     if (animate) gsap.to(state, { ...target, duration: 0.9, ease: 'power3.inOut', onUpdate: render, overwrite: true });
     else { Object.assign(state, target); render(); }
     setReadout(key, animate);

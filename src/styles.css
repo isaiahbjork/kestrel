@@ -1332,4 +1332,69 @@ textarea.form_input { min-height: 112px; resize: vertical; }
 .drv_val { color: var(--graphite); }
 .drv.is-moved .drv_val { color: var(--ink); }
 /* Logo strip stays on one line down to tablets */
-@media (max-width: 1180px) and (min-width: 768px) { .marquee.is-static .marquee_group { flex-wrap: nowrap; justify-content: space-between; } .marquee.is-static .marquee_group li:nth-child(n+6) { display: none; } .logo-word { transform: scale(.9); transform-origin: center; } }
+@media (max-width: 1180px) and (min-width: 768px) { .marquee.is-static .marquee_group li:nth-child(n+6) { display: none; } .marquee.is-static .logo-mark { height: 24px; } }
+
+/* Quote cards between 768 and 1023 px: smaller figures so the + never crowds them, and names wrap instead of clipping */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .quote-card_figure { font-size: 26px; }
+  .quote-card_top { padding-right: 36px; }
+  .quote-card_button { padding: var(--s-16) var(--s-16) var(--s-24); }
+  .quote-card_button::after { top: var(--s-16); right: var(--s-16); }
+  .quote-card_who { white-space: normal; }
+}
+
+/* =================================================================== */
+/* The forecast-range fan: Kestrel's one recurring device              */
+/* A point (today) opening into a range, with the forecast line in rust */
+/* =================================================================== */
+:root {
+  --fan-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 12'%3E%3Cpath d='M2 8 L29 1.5 L29 11.5 Z' fill='%233D5A80' fill-opacity='.22'/%3E%3Cpath d='M2 8 L29 6' stroke='%23D2522B' stroke-width='1.5' fill='none'/%3E%3Ccircle cx='2.2' cy='8' r='1.9' fill='%230F1113'/%3E%3C/svg%3E");
+  --fan-mark-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 12'%3E%3Cpath d='M2 8 L29 1.5 L29 11.5 Z' fill='%23F7F6F2' fill-opacity='.16'/%3E%3Cpath d='M2 8 L29 6' stroke='%23E36A43' stroke-width='1.5' fill='none'/%3E%3Ccircle cx='2.2' cy='8' r='1.9' fill='%23F7F6F2'/%3E%3C/svg%3E");
+  --fan-rule: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 16' preserveAspectRatio='none'%3E%3Cpath d='M0 8 L1000 1 L1000 15 Z' fill='%233D5A80' fill-opacity='.08'/%3E%3Cpath d='M0 8 L1000 1 M0 8 L1000 15' stroke='%23C9C5BB' stroke-width='1' vector-effect='non-scaling-stroke' fill='none'/%3E%3Cpath d='M0 8 L1000 6' stroke='%23D2522B' stroke-opacity='.55' stroke-width='1' vector-effect='non-scaling-stroke' fill='none'/%3E%3C/svg%3E");
+}
+/* section markers: the eyebrow's dash becomes a small fan ("What's inside" keeps its dash) */
+.eyebrow-row::before { width: 30px; height: 12px; background: var(--fan-mark) no-repeat center / contain; opacity: 1; }
+.section_integrations .eyebrow-row::before { background-image: var(--fan-mark-ink); }
+.section_features .eyebrow-row::before { width: 24px; height: 1px; background: currentColor; opacity: .6; }
+/* the logo strip closes on a hairline that opens into a range */
+.section_logos { border-bottom: 0; position: relative; }
+.section_logos::after { content: ''; position: absolute; left: 0; right: 0; bottom: -8px; height: 16px; background: var(--fan-rule) no-repeat center / 100% 100%; pointer-events: none; }
+.marquee.is-static .marquee_group li { display: flex; align-items: center; }
+@media (min-width: 768px) { .marquee.is-static .marquee_group { flex-wrap: nowrap; column-gap: clamp(20px, 2.6vw, 40px); } }
+.marquee.is-static .logo-mark { height: 28px; width: auto; opacity: .66; }
+.marquee.is-static .logo-mark:hover { opacity: 1; }
+@media (max-width: 767px) { .marquee.is-static .marquee_group { justify-content: flex-start; column-gap: 26px; row-gap: 16px; } .marquee.is-static .logo-mark { height: 23px; } }
+/* the closing CTA sits over a large, quiet fan */
+.cta_block { position: relative; overflow: hidden; isolation: isolate; }
+.cta_fan { position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; width: 100%; height: clamp(56px, 7vw, 96px); pointer-events: none; }
+.cta_fan-band { fill: var(--rust); fill-opacity: .1; }
+.cta_fan-edge { fill: none; stroke: var(--paper); stroke-opacity: .18; stroke-width: 1; stroke-dasharray: 3 5; vector-effect: non-scaling-stroke; }
+.cta_fan-line { fill: none; stroke: var(--rust-on-ink); stroke-opacity: .75; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.cta_fan-dot { fill: var(--paper); }
+/* footer: the fan beside the logo */
+.footer_fan { width: 120px; height: 20px; margin-top: -4px; }
+.footer_fan .fan-b { fill: var(--slate); fill-opacity: .14; }
+.footer_fan .fan-l { fill: none; stroke: var(--rust); stroke-width: 1.5; }
+.footer_fan circle { fill: var(--ink); }
+
+/* Home pricing: three lines and a link; the full table lives on /pricing/ */
+.price_strip { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 300px); gap: var(--s-32) clamp(32px, 5vw, 80px); align-items: end; margin-top: var(--s-48); }
+.price_lines { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+.price_lines li { display: grid; grid-template-columns: 120px minmax(0, 1fr) auto; align-items: baseline; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--rule); }
+.price_lines b { font-family: var(--font-display); font-weight: 600; font-size: 19px; letter-spacing: -0.01em; }
+.price_lines span { color: var(--graphite); font-size: 15.5px; }
+.price_lines em { font-style: normal; font-family: var(--font-figure); font-size: 30px; letter-spacing: -0.02em; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+.price_lines em small { font-family: var(--font-body); font-size: 13px; color: var(--graphite); letter-spacing: 0; }
+.price_side { display: grid; gap: var(--s-16); justify-items: start; padding-bottom: 18px; }
+.price_side p { color: var(--graphite); font-size: 15.5px; }
+.faq_short { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s-24); margin-top: var(--s-64); }
+.faq_short h3 { grid-column: 1 / span 4; padding-top: 16px; }
+.faq_short .faq { grid-column: 5 / span 8; }
+@media (max-width: 767px) {
+  .price_strip { grid-template-columns: 1fr; }
+  .price_lines li { grid-template-columns: 1fr auto; row-gap: 2px; }
+  .price_lines span { grid-column: 1 / -1; grid-row: 2; font-size: 14.5px; }
+  .price_lines em { font-size: 26px; }
+  .faq_short h3, .faq_short .faq { grid-column: 1 / -1; }
+  .faq_short .faq { margin-top: var(--s-16); }
+}
