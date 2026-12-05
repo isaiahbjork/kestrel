@@ -6,8 +6,8 @@ Kestrel is a revenue-forecasting product for CFOs ("Forecast revenue the way you
 marketing site, built the way a Webflow export is structured so it ports 1:1 into the Webflow Designer (see `WEBFLOW_PORT.md`).
 
 ## What's in it
-- **10 page types / 17 pages:** Home, Product, Pricing, Customers (CMS list) + 6 customer stories (CMS template), Changelog (CMS),
-  Field notes blog (CMS list) + 3 articles (CMS template), Book a demo (validated form), designed 404.
+- **11 page types / 18 pages:** Home, Product, Pricing, Customers (CMS list) + 6 customer stories (CMS template), Changelog (CMS),
+  Field notes blog (CMS list) + 3 articles (CMS template), Book a demo (validated form), Sign in (SSO workspace screen), designed 404.
 - **Hero:** a forecast workspace that flips through five scenarios on its own (Base, Hire 4 AEs in Q3, Lose top account,
   Price +6% at Q4 renewals, SMB churn +2 pts). Each beat types its prompt into the command bar, morphs the line and 90% range
   (monotone curves, so nothing overshoots), rolls the December number digit by digit, resizes the Jun → Dec bridge (ghost marks at

@@ -1332,4 +1332,4 @@ textarea.form_input { min-height: 112px; resize: vertical; }
 .drv_val { color: var(--graphite); }
 .drv.is-moved .drv_val { color: var(--ink); }
 /* Logo strip stays on one line down to tablets */
-@media (max-width: 1180px) and (min-width: 768px) { .marquee.is-static .marquee_group { flex-wrap: nowrap; } .logo-word { transform: scale(.86); transform-origin: center; } }
+@media (max-width: 1180px) and (min-width: 768px) { .marquee.is-static .marquee_group { flex-wrap: nowrap; justify-content: space-between; } .marquee.is-static .marquee_group li:nth-child(n+6) { display: none; } .logo-word { transform: scale(.9); transform-origin: center; } }

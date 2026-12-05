@@ -375,6 +375,7 @@ async function initHero() {
   });
   cmd.addEventListener('focus', manual);
   cmd.addEventListener('input', () => {
+    hint.hidden = true; // a new query clears the last mapping note
     const q = cmd.value.trim(), m = q ? matches(q) : ORDER;
     tabs.forEach((t) => t.classList.toggle('is-filtered', !m.includes(t.dataset.key)));
     if (!m.length && q.length > 2) showSuggest(true, 'No scenario for that yet. Try one of these:'); else showSuggest(false);
