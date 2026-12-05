@@ -33,5 +33,8 @@ Then: deploy, verify live, Lighthouse x3, one Opus judge, cover/shots, README/up
   tour progress line, footer h2 -> p
 - deployed once (11:10)
 
-## Next
-- Lighthouse x3 live, one Opus judge, fixes, cover/shots, README/upwork.md, commit main, cleanup
+## After the judge (Opus, 7.5)
+- fixed its bugs and claim mismatches (see REVIEW_R4.md), redeployed, Lighthouse x3 + desktop, cover/shots/demo.mp4
+  re-rendered, README/upwork.md updated, main pushed ("Update site"), node_modules/dist/lh deleted
+
+## Done. Not done: /security/ page, /customers/ rebuild, 2nd judge (none run)
