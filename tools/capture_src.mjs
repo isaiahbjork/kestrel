@@ -12,11 +12,13 @@ async function run(w, h, dpr, mobile, jobs) {
   await p.close();
 }
 const toSel = (sel, off = 0) => async (p) => { const y = await p.evaluate(([s, o]) => document.querySelector(s).getBoundingClientRect().top + scrollY + o, [sel, off]); await p.evaluate((y) => scrollTo(0, y), y); };
-const toStory = (f) => async (p) => { const y = await p.evaluate((f) => { const pin = document.querySelector('[data-story-pin]'); const s = pin.parentElement.classList.contains('pin-spacer') ? pin.parentElement : pin; return s.getBoundingClientRect().top + scrollY + f * 3 * innerHeight; }, f); await p.evaluate((y) => scrollTo(0, y), y); };
+const toStory = (f) => async (p) => { const y = await p.evaluate((f) => { const pin = document.querySelector('[data-story-pin]'); const s = pin.parentElement.classList.contains('pin-spacer') ? pin.parentElement : pin; return s.getBoundingClientRect().top + scrollY + f * 2 * innerHeight; }, f); for (let k = 0; k < 8; k++) { await p.evaluate((y) => scrollTo(0, y), y); await p.waitForTimeout(80); } };
+// phones: the story is a card on a timer; wait for its later chapters
+const storyCard = (ms) => async (p) => { const y = await p.evaluate(() => document.querySelector('[data-caps]').getBoundingClientRect().top + scrollY - 84); await p.evaluate((y) => scrollTo(0, y), y); await p.waitForTimeout(ms); };
 const hover = async (p) => { const bb = await p.locator('[data-fc-svg]').boundingBox(); await p.mouse.move(bb.x + bb.width * 0.79, bb.y + bb.height * 0.4); };
 await run(1440, 900, 2, false, [
   ['d-hero', async (p) => { await hover(p); }],
-  ['d-hero-hire', async (p) => { await p.getByRole('button', { name: 'Hire 4 AEs' }).click(); await hover(p); }],
+  ['d-hero-hire', async (p) => { await p.getByRole('tab', { name: /Hire 4 AEs/ }).click(); await p.waitForTimeout(900); await hover(p); }],
   ['d-story', toStory(0.97)],
   ['d-story2', toStory(0.4)],
   ['d-testimonial', toSel('.section_testimonial', 40)],
@@ -26,8 +28,8 @@ await run(1440, 900, 2, false, [
 ]);
 await run(390, 844, 3, true, [
   ['m-hero', async () => {}],
-  ['m-story', toStory(0.72)],
-  ['m-chart', toSel('#live-forecast', -90)],
+  ['m-story', storyCard(10500)],
+  ['m-chart', toSel('[data-hero]', -90)],
   ['m-pricing', toSel('.plan.is-featured', -110)],
 ]);
 await b.close();

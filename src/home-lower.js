@@ -40,7 +40,7 @@ function drawStoryChart(svg, { h: vbH = 268, big = false } = {}) {
   h += `<path class="sc-band" data-sc-band d="${line(hi)} ${line([...lo].reverse()).replace('M', 'L')} Z"/>`;
   h += `<path class="sc-actual" data-sc-actual pathLength="1" d="${line(ARR_ACT.map((v, i) => [scX(i), scY(v)]))}"/>`;
   h += `<path class="sc-fc" data-sc-fc pathLength="1" d="${line(f.map((v, i) => [scX(i + 5), scY(v)]))}"/>`;
-  h += `<text class="sc-empty" data-sc-empty x="${(SC.x0 + SC.x1) / 2}" y="${(SC.y0 + SC.y1) / 2}" text-anchor="middle">Waiting for matched revenue</text>`;
+  h += `<g class="sc-ghost" data-sc-empty><path d="M ${scX(0)} ${scY(3.62)} L ${scX(11)} ${scY(4.95)}"/><circle cx="${scX(11)}" cy="${scY(4.95)}" r="3"/><text x="${scX(11) - 8}" y="${scY(4.95) - 10}" text-anchor="end">Spreadsheet: one number, $4.95M</text></g>`;
   svg.innerHTML = h;
 }
 
@@ -57,7 +57,7 @@ function initStory() {
   const match = $('[data-match]', stage), stamp = $('[data-stamp]', stage);
   const lgRows = $$('[data-lg]', stage), tray = $('[data-tray]', stage);
   const matched = $('[data-matched]', stage), liveCount = $('[data-live-count]', stage);
-  const chartcard = $('[data-chartcard]', stage), chrome = $('[data-chrome]', stage), badge = $('[data-badge]', stage), capChip = $('[data-cap-chip]', stage);
+  const chartcard = $('[data-chartcard]', stage), chrome = $('[data-chrome]', stage), badge = $('[data-badge]', stage), capChip = $('[data-cap-chip]', stage), legend = $('[data-sc-legend]', stage);
   const film = $$('[data-film-page]', stage), file = $('[data-file]', stage), after = $('[data-after]', stage), out = $('[data-out]', stage);
   const outLabel = $('[data-out-label]', stage), outMeta = $('[data-out-meta]', stage);
   const guidesSvg = $('[data-guides]', stage);
@@ -71,19 +71,23 @@ function initStory() {
 
   const STATUS = ['Not connected', 'Connecting…', 'Read-only · 09:38'];
   let chapter = -1, chapterLock = null; // the timer-driven card names its own chapter
-  function setChapter(i) {
-    if (i === chapter) return;
-    chapter = i;
-    caps.forEach((c, j) => { const on = j === i + 1; c.classList.toggle('is-on', on); if (j) c.setAttribute('aria-hidden', String(!on)); });
-    ticks.forEach((t, j) => t.classList.toggle('is-on', j === i));
+  let capShown = -2;
+  function setChapter(i, cap = i) {
+    if (i !== chapter) { chapter = i; ticks.forEach((t, j) => t.classList.toggle('is-on', j === i)); }
+    if (cap === capShown) return;
+    capShown = cap;
+    caps.forEach((c, j) => { const on = j === cap + 1; c.classList.toggle('is-on', on); if (j) c.setAttribute('aria-hidden', String(!on)); });
   }
+  // a caption claims a result only once it is on screen: "1,198 matched" waits for the count, and so on
+  const PAYOFF = [CH[0][0] + 0.2, CH[1][0] + 2.2, CH[2][0] + 1.6, CH[3][0] + 0.5];
+  const capAt = (t) => PAYOFF.filter((p) => t >= p).length - 1;
   const chapterAt = (t) => CH.findIndex(([a, b], i) => t < b || i === CH.length - 1) - (t < CH[0][0] ? 1 : 0);
 
   let tl = null, extras = [], st = null;
   function build() {
     extras.forEach((n) => n.remove()); extras = [];
     tl?.kill(); st?.kill(); st = null;
-    gsap.set([stage, chartcard, chrome, badge, capChip, file, after, ...film, tray, ...lgRows, stamp], { clearProps: 'all' });
+    gsap.set([stage, chartcard, chrome, badge, capChip, legend, file, after, ...film, tray, ...lgRows, stamp], { clearProps: 'all' });
     const CLS = ['is-hot', 'is-filled', 'is-done', 'is-live', 'is-pending', 'is-page'];
     $$(CLS.map((c) => '.' + c).join(','), stage).forEach((n) => n.classList.remove(...CLS));
     clip.classList.remove('is-cam'); clip.style.height = ''; out.style.height = '';
@@ -159,8 +163,8 @@ function initStory() {
     ['billing', 'crm', 'bank'].forEach((k, i) => {
       const srcEl = wide ? keyRows[i] : $(`[data-src="${k}"]`, stage);
       const from = rel(srcEl), to = rel(slots[k]);
-      const tr = document.createElement('div'); tr.className = 'traveler'; tr.setAttribute('aria-hidden', 'true');
-      tr.textContent = [...keyRows[i].children].map((c) => c.textContent).join('  ');
+      const tr = document.createElement('div'); tr.className = 'traveler is-slot'; tr.setAttribute('aria-hidden', 'true');
+      tr.innerHTML = slots[k].innerHTML;
       stage.appendChild(tr); extras.push(tr);
       gsap.set(tr, { left: 0, top: 0, x: from.x, y: from.y, width: from.w, height: from.h, opacity: 0 });
       const t = CH[1][0] + 0.25 + i * 0.16;
@@ -168,22 +172,23 @@ function initStory() {
       tl.to(tr, { x: to.x, width: to.w, duration: 0.9, ease: 'power3.inOut' }, t);
       tl.to(tr, { y: to.y, height: to.h, duration: 0.9, ease: 'power2.inOut' }, t);
       if (hot[i]) tl.to(hot[i], { strokeDashoffset: 0, duration: 0.9, ease: 'power3.inOut' }, t);
-      tl.to(tr, { opacity: 0, duration: 0.2 }, t + 0.9);
-      at(t + 0.92, (on) => slots[k].classList.toggle('is-filled', on));
+      at(t + 0.9, (on) => slots[k].classList.toggle('is-filled', on));
+      tl.set(tr, { opacity: 0 }, t + 0.91);
     });
     const tDone = CH[1][0] + 1.5;
     at(tDone, (on) => match.classList.toggle('is-done', on));
     tl.fromTo(stamp, { scale: 0 }, { scale: 1, duration: 0.3, ease: 'back.out(2.2)', immediateRender: false }, tDone);
     if (hot.length) tl.to(hot, { opacity: 0.35, duration: 0.4 }, tDone + 0.3);
     const m = { v: 0 };
-    tl.to(m, { v: 1198, duration: 1.1, ease: 'power1.in', onUpdate: () => (matched.textContent = Math.round(m.v).toLocaleString('en-US')) }, tDone);
+    tl.to(m, { v: 1198, duration: 0.75, ease: 'power2.out', onUpdate: () => (matched.textContent = Math.round(m.v).toLocaleString('en-US')) }, tDone);
     tl.fromTo(lgRows, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.3, stagger: 0.08, ease: 'power2.out', immediateRender: false }, tDone + 0.1);
     tl.fromTo(tray, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power2.out', immediateRender: false }, CH[1][1] - 0.35);
 
     /* 03 Forecast: matched rows become the Jan–Jun bars, then the line, then the range */
     const t3 = CH[2][0];
-    if (cam) tl.to(stage, { y: -cam, duration: 0.75, ease: 'power3.inOut' }, t3);
-    tl.to(empty, { opacity: 0, duration: 0.3 }, t3);
+    if (cam) { tl.to(stage, { y: -cam, duration: 0.75, ease: 'power3.inOut' }, t3); tl.to(tray, { opacity: 0, duration: 0.3 }, t3); }
+    tl.to(empty, { opacity: 0, duration: 0.4 }, t3 + 1.5);
+    tl.fromTo(legend, { opacity: 0 }, { opacity: 1, duration: 0.4, immediateRender: true }, t3 + 0.4);
     gsap.set(bars, { opacity: 0 });
     const visRows = lgRows.filter((r) => r.offsetParent !== null);
     // stacked layouts hide the ledger rows: the bars simply rise from the baseline
@@ -227,7 +232,7 @@ function initStory() {
     at(t4 + 0.05, (on) => { outLabel.textContent = on ? 'Board pack · Q3 FY26' : 'ARR forecast · FY26'; outMeta.textContent = on ? '14 pages' : 'Halyard'; chartcard.classList.toggle('is-page', on); });
     tl.fromTo(chrome, { height: 0, opacity: 0, marginBottom: 0 }, { height: 26, opacity: 1, marginBottom: 6, duration: 0.45, immediateRender: true }, t4 + 0.1);
     tl.to([badge, capChip], { opacity: 0, duration: 0.25 }, t4 + 0.1);
-    const k4 = wide ? 0.8 : 0.52, H4 = chartcard.offsetHeight + 32; // chrome adds 26 + 6
+    const k4 = wide ? 0.8 : 0.6, H4 = chartcard.offsetHeight + 32; // chrome adds 26 + 6
     tl.to(chartcard, { scale: k4, boxShadow: '0 30px 60px -36px rgba(15,17,19,.55)', duration: 0.7, ease: 'power3.inOut' }, t4 + 0.2);
     if (wide) tl.to(after, { y: -H4 * (1 - k4) + 4, duration: 0.7, ease: 'power3.inOut' }, t4 + 0.2);
     if (film.length && getComputedStyle(film[0].parentElement).display !== 'none') {
@@ -241,7 +246,7 @@ function initStory() {
       marks.forEach(([time, fn]) => { const on = t >= time; const was = last >= time; if (on !== was || last < 0) fn(on); });
       every.forEach((fn) => fn(t));
       last = t;
-      setChapter(chapterLock ?? chapterAt(t));
+      setChapter(chapterLock ?? chapterAt(t), chapterLock ?? capAt(t));
       ticks.forEach((tk, j) => gsap.set($('i', tk), { scaleX: Math.min(1, Math.max(0, (t - CH[j][0]) / (CH[j][1] - CH[j][0]))) }));
     }
     sync(0);

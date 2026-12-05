@@ -59,14 +59,20 @@ const yAt = (v) => Y_BOT - ((v - V_MIN) / (V_MAX - V_MIN)) * (Y_BOT - Y_TOP);
 const fmt = (v) => `$${v.toFixed(2)}M`;
 const money = (v) => `${v > 0 ? '+' : v < 0 ? '−' : ''}$${Math.abs(v).toFixed(2)}M`;
 
-// Smooth path through points (Catmull-Rom → cubic Bézier, gentle tension)
-function smooth(pts, t = 0.18) {
+// Monotone cubic (Fritsch–Carlson): smooth, but never overshoots a month's value, so a line can't rise before a loss
+function smooth(pts) {
+  const n = pts.length, dx = [], m = [], t = [];
+  for (let i = 0; i < n - 1; i++) { dx[i] = pts[i + 1][0] - pts[i][0]; m[i] = (pts[i + 1][1] - pts[i][1]) / dx[i]; }
+  t[0] = m[0]; t[n - 1] = m[n - 2];
+  for (let i = 1; i < n - 1; i++) {
+    if (m[i - 1] * m[i] <= 0) t[i] = 0;
+    else { const w1 = 2 * dx[i] + dx[i - 1], w2 = dx[i] + 2 * dx[i - 1]; t[i] = (w1 + w2) / (w1 / m[i - 1] + w2 / m[i]); }
+  }
+  // drawn right to left (the band's lower edge) the slopes still hold: dx is negative, so the thirds flip sign with it
   let d = `M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
-  for (let i = 0; i < pts.length - 1; i++) {
-    const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
-    const c1 = [p1[0] + (p2[0] - p0[0]) * t, p1[1] + (p2[1] - p0[1]) * t];
-    const c2 = [p2[0] - (p3[0] - p1[0]) * t, p2[1] - (p3[1] - p1[1]) * t];
-    d += ` C ${c1[0].toFixed(1)} ${c1[1].toFixed(1)}, ${c2[0].toFixed(1)} ${c2[1].toFixed(1)}, ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+  for (let i = 0; i < n - 1; i++) {
+    const h = dx[i] / 3;
+    d += ` C ${(pts[i][0] + h).toFixed(1)} ${(pts[i][1] + t[i] * h).toFixed(1)}, ${(pts[i + 1][0] - h).toFixed(1)} ${(pts[i + 1][1] - t[i + 1] * h).toFixed(1)}, ${pts[i + 1][0].toFixed(1)} ${pts[i + 1][1].toFixed(1)}`;
   }
   return d;
 }
@@ -146,8 +152,14 @@ async function initHero() {
     el.fc.setAttribute('d', smooth(f.map((v, i) => [xAt(i + 5), yAt(v)])));
     el.hi.setAttribute('d', hiD); el.lo.setAttribute('d', smooth(lo));
     el.band.setAttribute('d', `${hiD} L ${smooth([...lo].reverse()).slice(2)} Z`);
+    const nx = xAt(8), ny = yAt(state.f2);
+    note.setAttribute('transform', `translate(${nx.toFixed(1)} ${ny.toFixed(1)})`);
     if (active != null) placeCross(active, false);
   }
+  const note = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  note.setAttribute('class', 'fc-note'); note.setAttribute('aria-hidden', 'true');
+  note.innerHTML = '<line x1="0" x2="0" y1="6" y2="22"/><circle r="3.5"/><text x="0" y="36" text-anchor="middle">BRIGHTWATER −$384K · SEP</text>';
+  el.cross.before(note);
 
   const roll = roller(el.value, $('[data-fc-value-sr]', panel));
   let current = 'base';
@@ -203,7 +215,7 @@ async function initHero() {
     const pct = ((target - PLAN) / PLAN) * 100;
     el.delta.textContent = `${pct >= 0 ? '+' : '−'}${Math.abs(pct).toFixed(1)}% vs plan`;
     el.delta.classList.toggle('is-up', pct >= 0); el.delta.classList.toggle('is-down', pct < 0);
-    el.q3.textContent = `±${((s.b[2] / s.f[2]) * 100).toFixed(1)}%`;
+    el.q3.textContent = `$${(target - s.b[5]).toFixed(2)}–${(target + s.b[5]).toFixed(2)}M`;
     roll(fmt(target), animate);
   }
 
@@ -218,6 +230,7 @@ async function initHero() {
     if (row.scrollWidth > row.clientWidth) row.scrollTo({ left: tabs[i].offsetLeft - 14, behavior: animate ? 'smooth' : 'auto' });
     if (key === current) return;
     current = key;
+    note.classList.toggle('is-on', key === 'lose');
     const target = {};
     SCENARIOS[key].f.forEach((v, k) => (target[`f${k}`] = v));
     SCENARIOS[key].b.forEach((v, k) => (target[`b${k}`] = v));
@@ -298,7 +311,7 @@ async function initHero() {
       tl.call(() => select(key), null, 0.15 + SCENARIOS[key].prompt.length * 0.024);
     } else tl.call(() => select(key, { animate: false }), null, 0);
     // first loop only: one sweep of the crosshair across the forecast, to show the chart can be read
-    if (!taught && key === 'base') {
+    if (!taught && key === 'base' && !phone.matches) {
       taught = true;
       const sweep = { i: 6 };
       tl.to(sweep, { i: 11, duration: 1.5, ease: 'power1.inOut', onUpdate: () => placeCross(Math.round(sweep.i), false) }, 0.35);
@@ -333,25 +346,45 @@ async function initHero() {
     else if (e.key === 'Home') i = 0; else if (e.key === 'End') i = ORDER.length - 1; else return;
     e.preventDefault(); manual(); select(ORDER[i], { focus: true });
   });
-  // The command bar is a real filter: it narrows the five scenarios as you type; Enter opens the first match
-  const words = (s) => s.toLowerCase().replace(/[^a-z0-9% ]/g, ' ').split(/\s+/).filter(Boolean);
-  const matches = (q) => ORDER.filter((k) => { const hay = `${SCENARIOS[k].label} ${SCENARIOS[k].prompt} ${k}`.toLowerCase(); return words(q).every((w) => hay.includes(w) || (w === 'largest' && k === 'lose') || (w === 'biggest' && k === 'lose')); });
+  // The command bar understands plain words: each scenario has a handful of keywords, the best score wins, and
+  // anything it can't place opens a short "try one of these" list instead of failing silently.
+  const KEYS = {
+    base: ['base', 'baseline', 'reset', 'default', 'current', 'plan'],
+    hire: ['hire', 'hiring', 'hires', 'ae', 'aes', 'rep', 'reps', 'sales', 'headcount', 'quota', 'seller', 'sellers'],
+    lose: ['lose', 'losing', 'lost', 'largest', 'biggest', 'top', 'brightwater', 'whale', 'customer'],
+    price: ['price', 'prices', 'pricing', 'raise', 'increase', 'uplift', 'renewal', 'renewals', '%'],
+    smb: ['smb', 'small', 'churn', 'churns', 'retention', 'logos'],
+  };
+  const words = (q) => q.toLowerCase().replace(/[^a-z0-9% ]/g, ' ').split(/\s+/).filter(Boolean);
+  const scoreOf = (q, k) => words(q).reduce((n, w) => n + (KEYS[k].some((kw) => kw === w || (w.length >= 3 && kw.startsWith(w)) || (w.endsWith('%') && kw === '%')) ? 1 : 0), 0);
+  const matches = (q) => ORDER.map((k) => [k, scoreOf(q, k)]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).map(([k]) => k);
+  const suggest = document.createElement('div');
+  suggest.className = 'hp_suggest'; suggest.hidden = true; suggest.setAttribute('role', 'group'); suggest.setAttribute('aria-label', 'Suggested scenarios');
+  suggest.innerHTML = '<p data-suggest-msg>Try one of these</p>' + ORDER.map((k) => `<button type="button" data-suggest="${k}">${SCENARIOS[k].prompt}</button>`).join('');
+  cmd.closest('.hp_cmd').after(suggest);
+  const showSuggest = (on, msg) => { suggest.hidden = !on; if (msg) $('[data-suggest-msg]', suggest).textContent = msg; panel.classList.toggle('has-nomatch', on); };
+  suggest.addEventListener('mousedown', (e) => e.preventDefault()); // keep focus in the bar
+  suggest.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-suggest]'); if (!b) return;
+    cmd.value = SCENARIOS[b.dataset.suggest].prompt; showSuggest(false); flashKey(); select(b.dataset.suggest);
+  });
   cmd.addEventListener('focus', manual);
   cmd.addEventListener('input', () => {
-    const m = cmd.value.trim() ? matches(cmd.value) : ORDER;
+    const q = cmd.value.trim(), m = q ? matches(q) : ORDER;
     tabs.forEach((t) => t.classList.toggle('is-filtered', !m.includes(t.dataset.key)));
-    panel.classList.toggle('has-nomatch', !m.length);
+    if (!m.length && q.length > 2) showSuggest(true, 'No scenario for that yet. Try one of these:'); else showSuggest(false);
   });
   cmd.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { showSuggest(false); return; }
     if (e.key !== 'Enter') return;
     e.preventDefault();
-    const m = matches(cmd.value);
+    const q = cmd.value.trim(), m = q ? matches(q) : [];
     flashKey();
-    if (m.length) select(m[0]);
     tabs.forEach((t) => t.classList.remove('is-filtered'));
-    panel.classList.toggle('has-nomatch', !m.length);
+    if (m.length) { showSuggest(false); select(m[0]); el.live.textContent = `Closest scenario: ${SCENARIOS[m[0]].label}. ${el.live.textContent}`; }
+    else showSuggest(true, q ? `Nothing modelled for “${q}”. Try one of these:` : 'Try one of these:');
   });
-  cmd.addEventListener('blur', () => { tabs.forEach((t) => t.classList.remove('is-filtered')); panel.classList.remove('has-nomatch'); });
+  cmd.addEventListener('blur', () => { tabs.forEach((t) => t.classList.remove('is-filtered')); showSuggest(false); });
 
   // Pointer: mouse hover pauses the tour (resumes 1.5 s after leaving); touch swipes change scenario, press-and-hold scrubs
   panel.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'mouse') return; hovering = true; clearTimeout(resumeT); sync(); });
