@@ -1882,6 +1882,7 @@ a.footer_status:hover { border-color: var(--ink); }
 .footer_legal-links { display: inline-flex; gap: 18px; }
 .footer_legal-links a { color: inherit; text-decoration: none; }
 .footer_legal-links a:hover { color: var(--ink); text-decoration: underline; }
+.footer_note { flex-basis: 100%; margin: 0; }
 /* phones: the scenario chips fade out at the right edge, so the row reads as one you can scroll */
 @media (max-width: 767px) { .hp_tabs { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 96px), transparent calc(100% - 14px)); mask-image: linear-gradient(90deg, #000 calc(100% - 96px), transparent calc(100% - 14px)); padding-right: 56px; } }
 
