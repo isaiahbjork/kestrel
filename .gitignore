@@ -4,3 +4,4 @@ dist
 *.log
 lh/
 *.mp4
+!docs/case-study.mp4

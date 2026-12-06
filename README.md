@@ -4,6 +4,10 @@ The marketing site for a revenue-forecasting product for B2B finance teams ("For
 
 ![The hero forecast flipping through scenarios while the board pack turns its pages, then the pinned "follow one invoice" story](docs/scroll.gif)
 
+**Case study (68 s)** · click the frame to play
+
+[![Kestrel case study video, 68 seconds](docs/case-study-poster.jpg)](https://isaiahbjork.github.io/kestrel/case-study.mp4)
+
 **Live site:** https://isaiahbjork.github.io/kestrel/
 
 ## What's inside
