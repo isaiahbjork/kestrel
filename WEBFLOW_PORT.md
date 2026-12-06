@@ -68,6 +68,6 @@ Summary (Plain text), Items (Rich text list).
 so the scripts above drop their `import` lines and use the globals `gsap`, `ScrollTrigger`, `SplitText`. Add Lenis from
 a CDN script tag in the site footer.
 
-## 5. Dashboard mockup
+## 5. The story dashboard
 The story dashboard is plain HTML/SVG inside `browser_scale` and is scaled to its column by script (design size 760×470 desktop,
 520×540 mobile). Build it as one **Embed** per breakpoint or as divs with the same classes; keep it out of the CMS.

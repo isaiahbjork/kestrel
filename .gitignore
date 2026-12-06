@@ -7,3 +7,20 @@ lh/
 review/
 JUDGE_R2.md
 JUDGE_R3.md
+
+# listing images, internal notes and media tools (kept locally, not published)
+cover.png
+shot-*.png
+upwork.md
+PROGRESS*
+REVIEW*
+NEEDS*
+FEEDBACK*
+VERDICT*
+BUILD_NOTES.md
+case-study-*
+tools/capture_src.mjs
+tools/compose.mjs
+tools/record.mjs
+tools/tour.mjs
+tools/sections.mjs

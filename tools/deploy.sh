@@ -1,13 +1,17 @@
 #!/bin/bash
-# Build and publish dist/ to the gh-pages branch of github.com/<you>/kestrel.
+# Kestrel: builds with Vite and publishes dist/.
+# Publishes to the gh-pages branch of github.com/isaiahbjork/kestrel as a normal commit (no force-push).
+# GitHub Pages serves gh-pages; main holds the source and README and is never touched here.
 set -e
-cd "$(dirname "$0")/.."
-REPO=kestrel
-OWNER=$(gh api user -q .login)
-npm run build
-touch dist/.nojekyll
-TMP=$(mktemp -d); cp -R dist/. "$TMP"/
-cd "$TMP"; git init -q -b gh-pages; git add -A; git commit -qm "Deploy $(date -u +%Y-%m-%dT%H:%MZ)"
-git remote add origin "https://github.com/$OWNER/$REPO.git"; git push -qf origin gh-pages
-gh api -X POST "repos/$OWNER/$REPO/pages" -f "source[branch]=gh-pages" -f "source[path]=/" >/dev/null 2>&1 || true
-rm -rf "$TMP"; echo "https://$OWNER.github.io/$REPO/"
+REPO=isaiahbjork/kestrel
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+cd "$ROOT" && npm run build
+OUT="$ROOT/dist"
+TMP=$(mktemp -d)
+git clone -q --depth 1 --branch gh-pages "https://github.com/$REPO.git" "$TMP"
+rsync -a --delete --exclude .git --exclude .DS_Store "$OUT/" "$TMP/"
+touch "$TMP/.nojekyll"
+cd "$TMP" && git add -A
+if git diff --cached --quiet; then echo "gh-pages already up to date"; else git commit -qm "Publish site build" && git push -q origin gh-pages; fi
+cd "$ROOT" && rm -rf "$TMP"
+echo "https://isaiahbjork.github.io/${REPO#*/}/"
