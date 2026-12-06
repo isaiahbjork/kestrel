@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- @include head -->
+  <title>Changelog · Kestrel</title>
+  <meta name="description" content="Every Kestrel release, newest first." />
+  <link rel="stylesheet" href="/src/styles.css" />
+  <script>document.documentElement.classList.add('js')</script>
+</head>
+<body data-current="changelog">
+<!-- @include nav -->
+<div class="page-wrapper">
+<main id="main" class="main-wrapper">
+<header class="section_page-header">
+  <div class="padding-global"><div class="container-large"><div class="page-header_layout">
+    <div class="eyebrow-row text-style-eyebrow">Changelog</div>
+    <h1>What shipped, and when.</h1>
+    <p class="text-size-large">We release every other Wednesday. Nothing changes in your forecast without a line here first.</p>
+  </div></div></div>
+</header>
+<section><div class="padding-global"><div class="container-large">
+  <article class="changelog_entry" data-reveal>
+    <div class="changelog_date"><time>Dec 2, 2026</time><br/><b>v4.12</b></div>
+    <div class="changelog_body">
+      <div style="margin-bottom:12px"><span class="tag is-new">New</span></div>
+      <h2>Scenarios you can type</h2>
+      <p>Write a scenario as a sentence, like “hire 4 AEs in Q3” or “lose our largest account in September”. Kestrel maps it to your drivers and shows the change to the band before you save it.</p>
+      <ul><li>Scenario sentences in English, French and German</li><li>Side-by-side compare for up to four scenarios</li><li>Scenario links can be shared read-only with directors</li></ul>
+    </div>
+  </article>
+  <article class="changelog_entry" data-reveal>
+    <div class="changelog_date"><time>Nov 18, 2026</time><br/><b>v4.11</b></div>
+    <div class="changelog_body">
+      <div style="margin-bottom:12px"><span class="tag">Improved</span></div>
+      <h2>Board packs open with the range</h2>
+      <p>Following our board-meeting research, generated board packs now lead with the forecast range and the change since last quarter. Your own template still wins if it sets a different order.</p>
+      <ul><li>New default page order for board packs</li><li>Every figure in a PDF export links to its source rows</li></ul>
+    </div>
+  </article>
+  <article class="changelog_entry" data-reveal>
+    <div class="changelog_date"><time>Nov 4, 2026</time><br/><b>v4.10</b></div>
+    <div class="changelog_body">
+      <div style="margin-bottom:12px"><span class="tag is-new">New</span></div>
+      <h2>Variance alerts per account</h2>
+      <p>Set a tolerance for any account or cohort. When actuals drift outside it, the owner gets a note with the three line items that moved most.</p>
+      <ul><li>Per-account and per-cohort tolerances</li><li>Alerts in email and team chat</li><li>Snooze an alert until the next close</li></ul>
+    </div>
+  </article>
+  <article class="changelog_entry" data-reveal>
+    <div class="changelog_date"><time>Oct 21, 2026</time><br/><b>v4.9</b></div>
+    <div class="changelog_body">
+      <div style="margin-bottom:12px"><span class="tag">Improved</span></div>
+      <h2>Multi-currency cohorts</h2>
+      <p>Cohorts can now mix currencies. Currency is held as its own driver, so you can see how much of a variance is volume and how much is the exchange rate.</p>
+      <ul><li>Currency driver in every forecast</li><li>Board pack line for FX effects</li></ul>
+    </div>
+  </article>
+  <article class="changelog_entry" data-reveal>
+    <div class="changelog_date"><time>Oct 7, 2026</time><br/><b>v4.8</b></div>
+    <div class="changelog_body">
+      <div style="margin-bottom:12px"><span class="tag">Fixed</span><span class="tag">Improved</span></div>
+      <h2>Faster reconciliation queue</h2>
+      <p>Suggested matches now appear for split payments and partial refunds, which made up most of the remaining manual queue.</p>
+      <ul><li>Split-payment matching</li><li>Partial-refund matching</li><li>Fixed: queue count could lag by one sync</li></ul>
+    </div>
+  </article>
+  <article class="changelog_entry" data-reveal>
+    <div class="changelog_date"><time>Sep 23, 2026</time><br/><b>v4.7</b></div>
+    <div class="changelog_body">
+      <div style="margin-bottom:12px"><span class="tag is-new">New</span></div>
+      <h2>Free auditor seats</h2>
+      <p>Invite your auditors with read-only access to the audit trail, at no charge, on Growth and Scale.</p>
+      <ul><li>Auditor role with read-only access</li><li>Access expires automatically after 90 days</li></ul>
+    </div>
+  </article>
+</div></div></section>
+<!-- @include cta -->
+</main>
+<!-- @include footer -->
+</div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- @include head -->
+  <title>Security · Kestrel</title>
+  <meta name="description" content="What Kestrel can read in your billing, CRM, bank and payroll systems, what it can never do, where your data goes, how long it is kept, who can get in and what happens if something goes wrong." />
+  <link rel="stylesheet" href="/src/styles.css" />
+  <script>document.documentElement.classList.add('js')</script>
+</head>
+<body data-current="security">
+<!-- @include nav -->
+<div class="page-wrapper">
+<main id="main" class="main-wrapper">
+  <header class="section_page-header">
+    <div class="padding-global"><div class="container-large"><div class="page-header_layout">
+      <div class="eyebrow-row text-style-eyebrow">Security</div>
+      <h1>It can read your numbers. It can't touch them.</h1>
+      <p class="text-size-large">Everything Kestrel holds, in plain text: the scopes it asks for, where the data goes, how long it stays, who can reach it and what we do when something goes wrong.</p>
+    </div></div></div>
+  </header>
+
+  <section class="spage" id="scopes" aria-labelledby="scopes-h">
+    <div class="padding-global"><div class="container-large">
+      <div class="page-head" aria-hidden="true"><span>§ 1 · Scopes</span><span>1 / 6</span></div>
+      <div class="spage_grid">
+        <div class="spage_side"><h2 id="scopes-h" class="heading-style-h2">What it reads, and what it never does.</h2><p>Every source system is read-only, at the narrowest scope each tool offers. These are the scope strings as you will see them when you grant access.</p></div>
+        <div class="access">
+          <div class="access_head"><span>Access scopes</span><span class="access_live"><i></i>Read-only on 4 of 4</span></div>
+          <table class="access_table">
+            <caption class="sr-only">What Kestrel can and cannot do in each connected system</caption>
+            <thead><tr><th scope="col">System</th><th scope="col">Kestrel can</th><th scope="col">Never</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Billing</th><td class="is-can"><span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg><span>Read invoices and payments<code class="access_scope">invoices:read</code></span></span></td><td class="is-cant"><span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg><span>Create, edit or send an invoice</span></span></td></tr>
+              <tr><th scope="row">Bank</th><td class="is-can"><span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg><span>Read balances and transactions<code class="access_scope">transactions:read</code></span></span></td><td class="is-cant"><span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg><span>Move money or add a payee</span></span></td></tr>
+              <tr><th scope="row">CRM</th><td class="is-can"><span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg><span>Read deals, stages and owners<code class="access_scope">crm.objects.deals.read</code></span></span></td><td class="is-cant"><span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg><span>Edit a deal or a contact</span></span></td></tr>
+              <tr><th scope="row">Payroll</th><td class="is-can"><span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg><span>Read cost totals by team<code class="access_scope">payroll.summary:read</code></span></span></td><td class="is-cant"><span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg><span>Read anyone's individual pay</span></span></td></tr>
+            </tbody>
+          </table>
+          <p class="fig-caption access_caption"><span>Fig. 1</span> Access scopes as granted inside each tool.</p>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="spage" id="flow" aria-labelledby="flow-h">
+    <div class="padding-global"><div class="container-large">
+      <div class="page-head" aria-hidden="true"><span>§ 2 · Data flow</span><span>2 / 6</span></div>
+      <h2 id="flow-h" class="heading-style-h2 spage_title">Where your data goes, and the only ways it leaves.</h2>
+      <ol class="flow" role="list">
+        <li><span class="flow_n">01</span><b>Your systems</b><p>Billing, CRM, bank, payroll and general ledger. Nothing is uploaded and nothing is migrated.</p></li>
+        <li><span class="flow_n">02</span><b>Read-only connectors</b><p>One connector per system, at the scopes above, syncing at most hourly. Revoke any of them in the tool itself and Kestrel stops reading at once.</p></li>
+        <li><span class="flow_n">03</span><b>Your workspace</b><p>One workspace per company, in the US by default (EU per entity on Scale). AES-256 at rest, TLS 1.3 in transit, keys rotated every 90 days.</p></li>
+        <li><span class="flow_n">04</span><b>What leaves</b><p>Only what your admin connects: board packs you export, forecast tables in a warehouse schema you own, live ranges in Sheets, and variance notes to one chat channel.</p></li>
+      </ol>
+    </div></div>
+  </section>
+
+  <section class="spage" id="retention" aria-labelledby="ret-h">
+    <div class="padding-global"><div class="container-large">
+      <div class="page-head" aria-hidden="true"><span>§ 3 · Retention</span><span>3 / 6</span></div>
+      <div class="spage_grid">
+        <div class="spage_side"><h2 id="ret-h" class="heading-style-h2">How long we keep it.</h2></div>
+        <dl class="ledger-list">
+          <div><dt>Synced source records</dt><dd>For as long as the connection is live. Disconnect a source and its records are deleted within 30 days.</dd></div>
+          <div><dt>Forecasts, scenarios and board packs</dt><dd>Until you delete them. Every version stays in your audit trail while your workspace exists.</dd></div>
+          <div><dt>Backups</dt><dd>Encrypted, in the same region as your workspace, and rotated out after 35 days.</dd></div>
+          <div><dt>When you leave</dt><dd>Export everything as CSV, Parquet or PDF, then we delete the workspace within 30 days and its last backup within 35 and confirm it in writing.</dd></div>
+        </dl>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="spage" id="access" aria-labelledby="acc-h">
+    <div class="padding-global"><div class="container-large">
+      <div class="page-head" aria-hidden="true"><span>§ 4 · Access</span><span>4 / 6</span></div>
+      <div class="spage_grid">
+        <div class="spage_side"><h2 id="acc-h" class="heading-style-h2">Who can get in.</h2></div>
+        <dl class="ledger-list">
+          <div><dt>Your people</dt><dd>Sign-in through your identity provider (Okta, Entra ID or Google) on Growth and Scale, with SCIM on Scale, so leavers lose access when HR says so.</dd></div>
+          <div><dt>Roles</dt><dd>Admin, finance, director and auditor. Directors and auditors are read-only; only admins connect or disconnect a source.</dd></div>
+          <div><dt>Kestrel staff</dt><dd>No standing access to any workspace. Support access is requested in the app, approved by one of your admins, limited to 24 hours and written to your audit trail.</dd></div>
+          <div><dt>Reviews</dt><dd>Every production access grant is reviewed each quarter, and removed the day someone changes role.</dd></div>
+        </dl>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="spage" id="incidents" aria-labelledby="inc-h">
+    <div class="padding-global"><div class="container-large">
+      <div class="page-head" aria-hidden="true"><span>§ 5 · Incidents</span><span>5 / 6</span></div>
+      <h2 id="inc-h" class="heading-style-h2 spage_title">When something goes wrong.</h2>
+      <ol class="flow is-steps" role="list">
+        <li><span class="flow_n">Hour 0</span><b>Contain</b><p>The on-call engineer isolates what is affected and pauses syncing for the workspaces involved.</p></li>
+        <li><span class="flow_n">Within 72 hours</span><b>Tell you</b><p>Your admins hear from us by email with what happened, what data was involved and what we have done so far.</p></li>
+        <li><span class="flow_n">Within 10 days</span><b>Write it up</b><p>A written report with the cause, the timeline and the changes we made, sent to the same admins.</p></li>
+        <li><span class="flow_n">Ongoing</span><b>Status</b><p>Sync delays and outages are posted on the status page as they happen, and linked from the app.</p></li>
+      </ol>
+    </div></div>
+  </section>
+
+  <section class="spage" id="dpa" aria-labelledby="dpa-h">
+    <div class="padding-global"><div class="container-large">
+      <div class="page-head" aria-hidden="true"><span>§ 6 · Paperwork</span><span>6 / 6</span></div>
+      <div class="spage_grid">
+        <div class="spage_side"><h2 id="dpa-h" class="heading-style-h2">For your security review.</h2>
+          <a href="%BASE%demo/?topic=soc2" class="text-link"><span>Request the SOC 2 report</span>
+            <svg class="button_arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></div>
+        <dl class="ledger-list">
+          <div><dt>SOC 2 Type II</dt><dd>Audited every 12 months. The report is shared under NDA, the same day you ask.</dd></div>
+          <div><dt>Data processing agreement</dt><dd>Part of every contract, with the list of subprocessors we use for hosting, email delivery and error monitoring.</dd></div>
+          <div><dt>Security questionnaires</dt><dd>Your own questionnaire, answered by a person on our team within five business days.</dd></div>
+        </dl>
+      </div>
+    </div></div>
+  </section>
+<!-- @include cta -->
+</main>
+<!-- @include footer -->
+</div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

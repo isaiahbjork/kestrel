@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- @include head -->
+  <title>Pricing · Kestrel</title>
+  <meta name="description" content="Kestrel is priced per company, not per seat. Starter from $600 a month, Growth from $1,440 a month billed annually, and Scale for consolidation and pre-IPO reporting." />
+  <link rel="stylesheet" href="/src/styles.css" />
+  <script>document.documentElement.classList.add('js')</script>
+</head>
+<body data-current="pricing">
+<!-- @include nav -->
+<div class="page-wrapper">
+<main id="main" class="main-wrapper">
+  <header class="section_page-header" style="border-bottom:0;padding-bottom:0">
+    <div class="padding-global"><div class="container-large"><div class="page-header_layout">
+      <div class="eyebrow-row text-style-eyebrow">Pricing</div>
+      <h1>Priced per company, not per seat.</h1>
+      <p class="text-size-large">Invite the whole finance team, your directors and your auditors. The price only changes when your company does.</p>
+    </div></div></div>
+  </header>
+  <section class="section_pricing" aria-labelledby="plans-heading"><h2 id="plans-heading" class="sr-only">Plans</h2>
+    <div class="padding-global padding-section-medium">
+      <div class="container-large">
+        <!-- @include plans -->
+      </div>
+    </div>
+  </section>
+  <section aria-labelledby="compare-heading">
+    <div class="padding-global"><div class="container-large">
+      <h2 id="compare-heading" class="heading-style-h3" style="margin-bottom:24px">Compare plans</h2>
+      <div style="overflow-x:auto">
+      <table class="compare">
+        <thead><tr><th scope="col"><span class="sr-only">Feature</span></th><th scope="col">Starter</th><th scope="col">Growth</th><th scope="col">Scale</th></tr></thead>
+        <tbody><tr class="group"><th colspan="4" scope="colgroup">Connect</th></tr><tr><th scope="row">Billing, CRM and bank connections</th><td><span class="yes">Yes</span></td><td><span class="yes">Yes</span></td><td><span class="yes">Yes</span></td></tr><tr><th scope="row">Payroll and general ledger</th><td><span class="no">—</span></td><td><span class="yes">Yes</span></td><td><span class="yes">Yes</span></td></tr><tr><th scope="row">Bank accounts</th><td>3</td><td>10</td><td>Unlimited</td></tr><tr class="group"><th colspan="4" scope="colgroup">Forecast</th></tr><tr><th scope="row">Forecast horizon</th><td>12</td><td>24</td><td>36 months</td></tr><tr><th scope="row">Scenarios at a time</th><td>3</td><td>Unlimited</td><td>Unlimited</td></tr><tr><th scope="row">Cohort retention</th><td><span class="no">—</span></td><td><span class="yes">Yes</span></td><td><span class="yes">Yes</span></td></tr><tr><th scope="row">Variance alerts</th><td><span class="no">—</span></td><td><span class="yes">Yes</span></td><td><span class="yes">Yes</span></td></tr><tr><th scope="row">Multi-entity consolidation</th><td><span class="no">—</span></td><td><span class="no">—</span></td><td><span class="yes">Yes</span></td></tr><tr class="group"><th colspan="4" scope="colgroup">Share</th></tr><tr><th scope="row">Board pack export</th><td>Kestrel template</td><td>Your template</td><td>Your template</td></tr><tr><th scope="row">Free auditor seats</th><td><span class="no">—</span></td><td><span class="yes">Yes</span></td><td><span class="yes">Yes</span></td></tr><tr><th scope="row">Director view links</th><td><span class="yes">Yes</span></td><td><span class="yes">Yes</span></td><td><span class="yes">Yes</span></td></tr><tr class="group"><th colspan="4" scope="colgroup">Security & support</th></tr><tr><th scope="row">SSO</th><td><span class="no">—</span></td><td><span class="yes">Yes</span></td><td><span class="yes">Yes</span></td></tr><tr><th scope="row">SCIM and audit log export</th><td><span class="no">—</span></td><td><span class="no">—</span></td><td><span class="yes">Yes</span></td></tr><tr><th scope="row">EU data residency</th><td><span class="no">—</span></td><td><span class="no">—</span></td><td><span class="yes">Yes</span></td></tr><tr><th scope="row">Support</th><td>Email · 1 day</td><td>Email + chat · 4 hrs</td><td>Named finance lead</td></tr></tbody>
+        <tfoot><tr><th scope="row"><span class="sr-only">Choose a plan</span></th><td><a href="%BASE%demo/?plan=starter" class="button is-line is-small">Book a demo</a></td><td><a href="%BASE%demo/?plan=growth" class="button is-small">Book a demo</a></td><td><a href="%BASE%demo/?plan=scale" class="button is-line is-small">Talk to sales</a></td></tr></tfoot>
+      </table>
+      </div>
+    </div></div>
+  </section>
+  <section aria-labelledby="faq-heading">
+    <div class="padding-global padding-section-large"><div class="container-large">
+      <div class="pricing_proof" style="border-top:0;margin-top:0">
+        <div style="grid-column:1 / span 6">
+          <h2 id="faq-heading" class="heading-style-h2">Questions finance teams ask before they sign.</h2>
+          <blockquote style="margin:40px 0 0;font-family:var(--font-serif);font-weight:460;font-size:24px;text-indent:-.4em;line-height:1.3;letter-spacing:-0.015em">“We replaced two contractors and a $14,000 BI renewal with the Growth plan. It paid for itself in the first close.”
+            <cite style="display:block;margin-top:12px;font-style:normal;font-size:14px;color:var(--graphite);font-family:var(--font-body)">Tom Achebe, CFO, Tessel</cite></blockquote>
+        </div>
+        <div class="faq" id="faq">
+            <details><summary>Do you need write access to our systems?</summary><p>No. Every source system is read-only, and we ask for the narrowest scope each tool offers. Kestrel can't send an invoice, move money or edit a deal.</p></details>
+            <details><summary>Our data is messy. Is that a problem?</summary><p>It's the normal case. Onboarding includes a reconciliation pass with a Kestrel finance lead, who maps your chart of accounts and flags what doesn't tie out before your first forecast.</p></details>
+            <details><summary>How long until the first forecast?</summary><p>A first forecast takes a median of 47 minutes from the first read-only connection. A board-ready one, checked against last quarter's actuals, usually takes a week.</p></details>
+            <details><summary>What happens if we leave?</summary><p>You can export every forecast, scenario and matched transaction as CSV, Parquet or PDF at any time. Monthly plans cancel with 30 days' notice and no fee.</p></details>
+          <details><summary>Is there a free trial?</summary><p>No self-serve trial, on purpose. A forecast built on unreconciled data looks wrong and teaches the wrong lesson. Instead, the demo builds your forecast from a read-only sandbox, and the first 30 days of any plan are cancellable in full.</p></details>
+            <details><summary>Do auditors and directors need seats?</summary><p>No. Directors view board packs and shared scenarios without a seat, and auditor seats are free on Growth and Scale.</p></details>
+          </div>
+      </div>
+    </div></div>
+  </section>
+  <section class="section_security" id="security" aria-labelledby="security-heading">
+    <div class="padding-global"><div class="container-large"><div class="security_row">
+      <h2 id="security-heading" class="text-style-eyebrow" style="font-weight:400;letter-spacing:.06em">Security, in plain text</h2>
+      <ul class="security_badges" role="list">
+            <li class="sec-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>SOC 2 Type II · report on request</li>
+            <li class="sec-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/></svg>Read-only access, narrowest scopes</li>
+            <li class="sec-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6z"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/></svg>AES-256 at rest · TLS 1.3</li>
+            <li class="sec-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3M21 12v3"/></svg>SSO + SCIM</li>
+            <li class="sec-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>US data residency; EU per entity on Scale</li>
+          </ul>
+    </div></div></div>
+  </section>
+<!-- @include cta -->
+</main>
+<!-- @include footer -->
+</div>
+<script type="module" src="/src/main.js"></script>
+<script type="module" src="/src/pricing.js"></script>
+</body>
+</html>
